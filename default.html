@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" vocab="https://schema.org/" typeof="TechArticle" class="article">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="/text-readability/readmode.css" />
+<title>Six-Bit Character Codes</title>
+<meta name="author" content="Charles Iliya Krempeaux" />
+<meta name="category" content="six-bit character code" />
+<meta name="category" content="sixbit" />
+<meta name="category" content="bcd" />
+<meta name="category" content="bcdic" />
+<meta name="category" content="fieldata" />
+<meta name="category" content="display code" />
+<meta name="category" content="ascii" />
+<meta name="category" content="character encoding" />
+</head>
+<body>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+	<ol>
+		<li><a href="/">Home</a></li>
+		<li><a href="./" aria-current="page">Six-Bit Character Codes</a></li>
+	</ol>
+</nav>
+<main>
+<article>
+	<header>
+		<hgroup>
+			<h1 property="headline">Six-Bit Character Codes</h1>
+			<p>
+				64 characters, and what that cost
+			</p>
+		</hgroup>
+		<p>
+			by <a href="https://reiver.link/">Charles Iliya Krempeaux</a>
+		</p>
+	</header>
+	<p>
+		A <strong>six-bit character-code</strong> is a character-code where every character is <strong>6 bits</strong> wide.
+	</p>
+	<p>
+		6 bits gives you <strong>2<sup>6</sup></strong> = <strong>64</strong> characters.
+	</p>
+	<p>
+		That is the whole idea.
+		It is also the whole problem.
+	</p>
+	<p>
+		For roughly the first 2 decades of commercial computing, most machines stored text this way.
+		Not as bytes — as <strong>6-bit groups</strong> packed into machine <strong>words</strong>.
+	</p>
+	<p>
+		And then, fairly abruptly, they stopped.
+	</p>
+	<p>
+		This article is about why they started, what they could and could not do, and why six-bit codes did not simply vanish when the 8-bit byte won.
+	</p>
+	<section>
+		<h1>Two Things Called <q>Sixbit</q></h1>
+		<p>
+			The word <q>sixbit</q> gets used in 2 different ways, and they are easy to mix up.
+		</p>
+		<p>
+			The first is <strong>generic</strong>.
+			A <em>six-bit character code</em> is any character-code 6 bits wide.
+			There were dozens.
+			<a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a>, <a href="fieldata/">FIELDATA</a>, <a href="cdc-display-code/">CDC display code</a>, <a href="icl-1900/"><abbr title="International Computers Limited">ICL</abbr> 1900</a> code, <a href="burroughs-bic/">Burroughs <abbr title="Burroughs Internal Code">BIC</abbr></a>, and many more.
+			They are mostly <em>incompatible</em> with each other.
+		</p>
+		<p>
+			The second is <strong>specific</strong>.
+			<a href="dec-sixbit/"><strong><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</strong></a> is one particular six-bit code, written that way — 1 word, all capitals — because that is how it is spelled in <abbr title="Digital Equipment Corporation">DEC</abbr>'s assembler, where <code>SIXBIT</code> is a pseudo-op you can actually type.
+		</p>
+		<p>
+			So <q>sixbit</q> can mean <em>a whole family</em> or <em>one member of it</em>.
+		</p>
+		<p>
+			This article is about the family.
+			<a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a> gets its own section, and its own page.
+		</p>
+	</section>
+	<p>
+		Before any of that, here is a question.
+	</p>
+	<p>
+		In <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a>, the distance from <code>'A'</code> to <code>'a'</code> is exactly <strong>32</strong>.
+		Which is why <code>c ^ 0x20</code> flips the case of a letter, and why <code>c | 0x20</code> lower-cases one.
+		You have almost certainly used this.
+	</p>
+	<p>
+		Why 32?
+	</p>
+	<p>
+		Because <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> was designed, deliberately and on the record, to have a <strong>six-bit code</strong> hiding inside it.
+	</p>
+	<p>
+		That is the end of this article, not the beginning.
+		But it is worth knowing where we are going.
+	</p>
+	<p>
+		Some of what follows is not certain.
+		Where there is uncertainty, this article tries to say so.
+	</p>
+	<section>
+		<h1>64 Characters</h1>
+		<p>
+			Start by spending the 64.
+		</p>
+		<p>
+			26 letters.
+			10 <a href="https://en.wikipedia.org/wiki/Arabic_numerals">Arabic-numerals</a>.
+			That is 36 gone, and 28 left.
+		</p>
+		<p>
+			28 is enough for space, the arithmetic signs, the punctuation a business form needs, and a currency symbol or two.
+			It is <em>not</em> enough for anything else.
+		</p>
+		<p>
+			So, 2 things get left out — and both of them matter.
+		</p>
+		<p>
+			<strong>There is no lower-case.</strong>
+			52 letters plus 10 digits is already 62, which leaves 2 codes for every piece of punctuation in the language.
+			Six-bit text is upper-case text.
+			All of it.
+		</p>
+		<p>
+			<strong>There are no control-codes.</strong>
+			No carriage-return, no line-feed, no tab, no end-of-record.
+			<a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> spends <strong>33 of its 128</strong> positions on control-codes — about a quarter of the code.
+			A six-bit code that did the same would have 31 printable characters left, which is not a usable alphabet.
+		</p>
+		<p>
+			This second one is less obvious than the first, and it turned out to be the thing that killed six-bit codes.
+			We will come back to it.
+		</p>
+	</section>
+	<section>
+		<h1>Why Six</h1>
+		<p>
+			The modern answer to <q>how wide is a character?</q> is <q>8 bits, obviously.</q>
+		</p>
+		<p>
+			That answer is <em>about memory being addressed in bytes</em>.
+			And early machines did not address memory in bytes.
+			They addressed it in <strong>words</strong>.
+		</p>
+		<p>
+			A word was whatever width the arithmetic unit was, and characters were packed into it.
+			So the question was never <q>how wide should a character be?</q>
+			It was <q><strong>how many characters fit in a word?</strong></q>
+		</p>
+		<p>
+			And that question has a very different answer.
+		</p>
+		<figure>
+			<table>
+				<thead>
+					<tr>
+						<th>Machine</th>
+						<th>Word size</th>
+						<th>6-bit characters per word</th>
+						<th>8-bit characters per word</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr><td><abbr title="Digital Equipment Corporation">DEC</abbr> <a href="fio-dec/">PDP-1</a></td><td>18 bits</td><td>3</td><td>2, with 2 bits wasted</td></tr>
+					<tr><td><a href="icl-1900/"><abbr title="International Computers Limited">ICL</abbr> 1900</a></td><td>24 bits</td><td>4</td><td>3</td></tr>
+					<tr><td><abbr title="International Business Machines">IBM</abbr> 704 / 709 / 7090</td><td>36 bits</td><td>6</td><td>4, with 4 bits wasted</td></tr>
+					<tr><td><abbr title="Digital Equipment Corporation">DEC</abbr> PDP-6 / PDP-10</td><td>36 bits</td><td>6</td><td>4, with 4 bits wasted</td></tr>
+					<tr><td>UNIVAC 1100 series</td><td>36 bits</td><td>6</td><td>4, with 4 bits wasted</td></tr>
+					<tr><td><a href="burroughs-bic/">Burroughs B5500</a></td><td>48 bits</td><td>8</td><td>6</td></tr>
+					<tr><td><a href="cdc-display-code/"><abbr title="Control Data Corporation">CDC</abbr> 6600</a></td><td>60 bits</td><td>10</td><td>7, with 4 bits wasted</td></tr>
+				</tbody>
+			</table>
+			<figcaption>
+				Word sizes, and what they hold.
+				<strong>6</strong> divides 18, 24, 36, 48 and 60.
+				<strong>8</strong> divides only 24 and 48.
+			</figcaption>
+		</figure>
+		<p>
+			Look at the 36-bit row, because 36 bits was extremely common.
+		</p>
+		<figure>
+<pre>
+a 36-bit word holding 6 six-bit characters
+
++------+------+------+------+------+------+
+|  c0  |  c1  |  c2  |  c3  |  c4  |  c5  |
++------+------+------+------+------+------+
+0      6     12     18     24     30     36
+
+the same word holding 8-bit characters
+
++--------+--------+--------+--------+----+
+|   c0   |   c1   |   c2   |   c3   |////|
++--------+--------+--------+--------+----+
+0        8       16       24       32   36
+                                     wasted
+</pre>
+			<figcaption>
+				6 characters, or 4 characters and a hole.
+			</figcaption>
+		</figure>
+		<p>
+			That is a <strong>50% improvement in text density</strong> on a machine where core memory cost roughly a dollar a bit.
+		</p>
+		<p>
+			And it is not only density.
+			With 6 characters per 36-bit word, character <em>n</em> starts at bit <code>6n</code> and never straddles a word boundary.
+			With 8-bit characters in a 36-bit word, you either waste the 4 bits or you let characters span words — and spanning words means every character access becomes 2 memory references and a shift.
+		</p>
+		<p>
+			So six-bit characters were not a compromise anybody regretted.
+			On a word-addressed machine they were simply <em>correct</em>.
+		</p>
+		<p>
+			The 8-bit byte did not win on merit.
+			It won when <abbr title="International Business Machines">IBM</abbr> built a machine around it and sold a great many of them.
+			More on that below.
+		</p>
+	</section>
+	<section>
+		<h1>Where Six Bits Came From</h1>
+		<p>
+			It would be neat if the six-bit codes came down 3 separate family trees that never touched.
+		</p>
+		<p>
+			They do not.
+			I tried to write it that way and the evidence would not allow it.
+		</p>
+		<p>
+			What actually happened is that there was <strong>1 cause</strong> — packing characters into words, as above — and <strong>3 sources of structure</strong>.
+			The cause explains <em>why 6</em>.
+			The 3 sources explain <em>which character goes where</em>.
+		</p>
+		<p>
+			And most real codes draw on more than 1 of them at the same time.
+			They <em>braid</em>.
+		</p>
+		<section>
+			<h1>The First Source: The Punched Card</h1>
+			<p>
+				The <a href="punched-card/">punched card</a> got there first, by about 30 years.
+			</p>
+			<p>
+				An <abbr title="International Business Machines">IBM</abbr> card column has <strong>12 rows</strong>.
+				They are not used symmetrically.
+				The bottom 10 — rows <code>0</code> through <code>9</code> — are the <strong>digit rows</strong>.
+				The top 3 — rows <code>12</code>, <code>11</code> and <code>0</code> — are the <strong>zone rows</strong>, where row <code>0</code> does double duty.
+			</p>
+			<p>
+				A letter is punched as <em>1 zone</em> plus <em>1 digit</em>.
+				<code>A</code> is <code>12-1</code>.
+				<code>B</code> is <code>12-2</code>.
+				On through <code>I</code> at <code>12-9</code>.
+				Then <code>J</code> starts again at <code>11-1</code>, and <code>S</code> at <code>0-2</code>.
+			</p>
+			<p>
+				That gives the alphabet a shape it has no other reason to have — <strong>3 runs of 9, 9 and 8</strong>.
+				<code>A</code>–<code>I</code>, <code>J</code>–<code>R</code>, <code>S</code>–<code>Z</code>.
+			</p>
+			<p>
+				Now count the bits.
+				3 zone states need <strong>2 bits</strong>.
+				10 digit states need <strong>4 bits</strong>.
+			</p>
+			<p>
+				2 + 4 = <strong>6</strong>.
+			</p>
+			<p>
+				So the card was <em>already</em> a six-bit code, written in holes.<sup><a id="cite-jones-a" href="#ref-jones">1</a></sup>
+				When somebody needed to put a card into memory, the encoding was not designed.
+				It was <em>read off</em>.
+			</p>
+			<p>
+				The bits even kept the card's names.
+				On an <a href="bcd/"><abbr title="International Business Machines">IBM</abbr> 1401</a> they are called <code>B</code>, <code>A</code>, <code>8</code>, <code>4</code>, <code>2</code>, <code>1</code> — <code>B</code> and <code>A</code> being the 2 zone bits, and <code>8 4 2 1</code> the weighted digit bits.<sup><a id="cite-1401-a" href="#ref-1401">2</a></sup>
+			</p>
+			<p>
+				That naming is still the standard way to write a card-derived six-bit code, and this article uses it.
+				But it describes the <em>card-derived</em> family specifically — not every six-bit code, and not even every <abbr title="International Business Machines">IBM</abbr> one.
+				See <a href="bcd/">the <abbr title="Binary Coded Decimal">BCD</abbr> page</a>.
+			</p>
+		</section>
+		<section>
+			<h1>The Second Source: Paper Tape And Typewriters</h1>
+			<p>
+				The telegraph got there even earlier, and arrived at <strong>5</strong> bits, not 6.
+			</p>
+			<p>
+				<abbr title="International Telegraph Alphabet No. 2">ITA2</abbr> — Baudot-Murray code — is 5 bits, so 32 characters, which is not even enough for letters and digits.
+				It solved that with <a href="shift-codes/"><strong>shift codes</strong></a>: a <code>FIGS</code> character says <q>from here on, read the following codes as figures</q>, and a <code>LTRS</code> character switches back.
+			</p>
+			<p>
+				This is <em>modal</em> encoding.
+				The meaning of a code depends on something that happened earlier in the stream.
+			</p>
+			<p>
+				When paper-tape equipment met computers, that habit came with it.
+				The <strong>Friden Flexowriter</strong> — an electric typewriter with a paper-tape reader and punch bolted on — was how a lot of early machines did input and output.
+				<abbr title="Digital Equipment Corporation">DEC</abbr>'s <a href="fio-dec/"><strong>FIO-DEC</strong></a>, the <a href="fio-dec/">PDP-1</a>'s character code, is a Flexowriter code with the parity bit dropped.
+			</p>
+			<p>
+				And it is modal, in 1960, on a computer.
+				In <a href="fio-dec/">FIO-DEC</a>, <code>a</code> and <code>A</code> are <em>the same code</em>, <code>61</code> octal.
+				Case is carried by separate <code>Lower Case</code> and <code>Upper Case</code> characters, <code>72</code> and <code>74</code>.<sup><a id="cite-pdp1-a" href="#ref-pdp1">3</a></sup>
+			</p>
+			<p>
+				I.e., a 1960 computer that inherited a telegraph's solution to a problem telegraphy had in the 1870s.
+			</p>
+		</section>
+		<section>
+			<h1>The Third Source: Committees</h1>
+			<p>
+				The third source is the one that eventually ended the whole thing: people sitting in rooms deciding that codes should be <em>designed</em> rather than inherited.
+			</p>
+			<p>
+				<a href="fieldata/"><strong>FIELDATA</strong></a> came out of the <abbr title="United States">U.S.</abbr> Army Signal Corps starting around 1957, and it is the first of these worth knowing about.
+				It is where in-band control-codes get taken seriously as a design problem rather than as a tape-equipment accident.
+			</p>
+			<p>
+				<strong><abbr title="European Computer Manufacturers Association">ECMA</abbr>-1</strong> came out of a European committee that first met in <time datetime="1960-12">December 1960</time> and adopted the result on <time datetime="1963-03-29">March 29th, 1963</time>.<sup><a id="cite-ecma1-a" href="#ref-ecma1">4</a></sup>
+			</p>
+			<p>
+				2 sentences from <abbr title="European Computer Manufacturers Association">ECMA</abbr>-1 are worth quoting, because they tell you what the committees thought they were doing.
+			</p>
+			<p>
+				<q>This character set is the first of a family of sets.</q>
+			</p>
+			<p>
+				And: <q>This code is not intended to be used as a punched cards standard.</q><sup><a href="#ref-ecma1">4</a></sup>
+			</p>
+			<p>
+				That second one is a <em>deliberate break</em> with the first source, written down.
+				Somebody had to say it out loud, which tells you how strong the card's gravity was.
+			</p>
+			<p>
+				And note the date — <time datetime="1963-03-29">March 1963</time>.
+				<abbr title="European Computer Manufacturers Association">ECMA</abbr> published a <em>six-bit</em> code first, as the deliberate base of a family, and the 7-bit <abbr title="European Computer Manufacturers Association">ECMA</abbr>-6 came after.
+				The six-bit code was not a draft that got abandoned.
+				It was the foundation stone.
+			</p>
+		</section>
+		<section>
+			<h1>And Now The Braid</h1>
+			<p>
+				Here is why the 3-separate-trees story falls apart.
+			</p>
+			<p>
+				<a href="fio-dec/">FIO-DEC</a> is a paper-tape code.
+				It came from a typewriter.
+				It carries case as a shift state, which is pure telegraph inheritance.
+				By any reasonable account it belongs to the second source and nowhere else.
+			</p>
+			<p>
+				Then you look at where it puts the letters.<sup><a href="#ref-pdp1">3</a></sup>
+			</p>
+			<figure>
+				<table>
+					<thead>
+						<tr><th>Letters</th><th>FIO-DEC codes (octal)</th><th>Run length</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>a</code>–<code>i</code></td><td><code>61</code>–<code>71</code></td><td>9</td></tr>
+						<tr><td><code>j</code>–<code>r</code></td><td><code>41</code>–<code>51</code></td><td>9</td></tr>
+						<tr><td><code>s</code>–<code>z</code></td><td><code>22</code>–<code>31</code></td><td>8</td></tr>
+					</tbody>
+				</table>
+				<figcaption>
+					<a href="fio-dec/">FIO-DEC</a>'s alphabet, in 3 contiguous runs of <strong>9, 9 and 8</strong>.
+				</figcaption>
+			</figure>
+			<p>
+				9, 9, 8.
+			</p>
+			<p>
+				That is <a href="punched-card/">the punched card</a>'s <code>A</code>–<code>I</code> / <code>J</code>–<code>R</code> / <code>S</code>–<code>Z</code> grouping, and the top 2 bits of each run are behaving as zone bits.
+			</p>
+			<p>
+				So a code that arrives over paper tape, from a typewriter, with telegraph-style shift states, is <em>still</em> laid out in the shape of a punched card.
+			</p>
+			<p>
+				(The digits do <em>not</em> follow — in <a href="fio-dec/">FIO-DEC</a>, <code>0</code> is <code>20</code> and <code>1</code> is <code>01</code>, which is not <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> at all.
+				So it is not a card code wearing a disguise.
+				It is genuinely mixed.)
+			</p>
+			<p>
+				That is what I mean by braiding.
+				The sources are real and you can name them, but they do not sort the codes into tidy piles.
+				Most codes carry 2 or 3 of them at once, in different parts of the table.
+			</p>
+		</section>
+	</section>
+	<section>
+		<h1><abbr title="Binary Coded Decimal">BCD</abbr></h1>
+		<p>
+			<a href="bcd/"><strong><abbr title="Binary Coded Decimal">BCD</abbr></strong></a> — in the character-code sense, often <strong><abbr title="Binary Coded Decimal Interchange Code">BCDIC</abbr></strong> — is <abbr title="International Business Machines">IBM</abbr>'s six-bit family, and it is the direct descendant of the card.
+		</p>
+		<p>
+			The usual way to show that this family was a mess is to line up 4 vendors' tables and point at the disagreements.
+			That works.
+			But there is a better demonstration, and it needs only 1 vendor, 1 machine, 1 manual — and in fact only <em>1 page</em> of it.
+		</p>
+		<p>
+			The <cite>SHARE Operating System Reference Manual</cite> of <time datetime="1961-06">June 1961</time> has an appendix called <q>Table of Permissible Characters</q>.
+			For each character it gives 4 columns.
+			2 of them are <q><abbr title="Binary Coded Decimal">BCD</abbr> Code in Storage</q> and <q><abbr title="Binary Coded Decimal">BCD</abbr> Code on Tape</q>.
+		</p>
+		<p>
+			They are different.
+		</p>
+		<figure>
+			<table>
+				<thead>
+					<tr><th>Character</th><th>In storage (octal)</th><th>On tape (octal)</th></tr>
+				</thead>
+				<tbody>
+					<tr><td>blank</td><td><code>60</code></td><td><code>40</code></td></tr>
+					<tr><td><code>0</code></td><td><code>00</code></td><td><code>12</code></td></tr>
+					<tr><td><code>A</code></td><td><code>21</code></td><td><code>61</code></td></tr>
+					<tr><td><code>J</code></td><td><code>41</code></td><td><code>41</code></td></tr>
+					<tr><td><code>S</code></td><td><code>62</code></td><td><code>22</code></td></tr>
+				</tbody>
+			</table>
+			<figcaption>
+				The same character, on the same machine, with 2 different six-bit codes depending on whether it is in core or on tape.<sup><a id="cite-sos-a" href="#ref-sos">5</a></sup>
+			</figcaption>
+		</figure>
+		<p>
+			The zone values <code>01</code> and <code>11</code> are <strong>swapped</strong> between the two.
+			<code>A</code>–<code>I</code> and <code>S</code>–<code>Z</code> trade places; <code>J</code>–<code>R</code> is untouched, which is why <code>J</code> is <code>41</code> both ways.
+		</p>
+		<p>
+			And <code>0</code> is <code>00</code> in storage but <code>12</code> on tape, because an all-zero frame on magnetic tape cannot be reliably told apart from <em>blank tape</em>.
+		</p>
+		<p>
+			So: 1 company, 1 computer, 1 manual, 1 page — and the character code is not stable between the machine's own memory and the machine's own tape drive.
+		</p>
+		<p>
+			If it could not hold still <em>there</em>, you can guess how it went between vendors.
+		</p>
+		<p>
+			It went badly.
+			<abbr title="International Business Machines">IBM</abbr>, <abbr title="Control Data Corporation">CDC</abbr>, Burroughs, <abbr title="General Electric">GE</abbr>/Honeywell, <abbr title="National Cash Register">NCR</abbr> and Sperry-UNIVAC all had six-bit codes, all card-descended, all mutually incompatible in the punctuation and often in the letters too.
+		</p>
+		<p>
+			There was no six-bit standard, and that is not an oversight.
+			<strong>There was no standards process yet.</strong>
+			The codes predate the committees that would have standardised them.
+		</p>
+		<section>
+			<h1>And It Does Not Sort</h1>
+			<p>
+				There is a second problem with <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a>, and it is the kind of thing that ruins your afternoon.
+			</p>
+			<p>
+				Because the zone bits came off a card, and the card's zones are in the order <code>12</code>, <code>11</code>, <code>0</code>, the <em>numeric</em> value of a letter does not follow the alphabet.
+			</p>
+			<p>
+				So <code>strcmp</code> — or its 1959 equivalent — does not sort <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> text into alphabetical order.
+				Sorting needs a translation table.
+			</p>
+			<p>
+				This is worth sitting with, because it is a property we now take completely for granted.
+				<a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> sorts.
+				<a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a> sorts.
+				<a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> does not.
+			</p>
+			<p>
+				A character-code where binary order <em>is</em> collating order was a design achievement, not a default.
+			</p>
+		</section>
+	</section>
+	<section>
+		<h1>FIELDATA</h1>
+		<p>
+			<a href="fieldata/"><strong>FIELDATA</strong></a> was a <abbr title="United States">U.S.</abbr> Army Signal Corps project, begun around <time datetime="1957">1957</time>, to make Army computers and communications equipment talk to each other.
+		</p>
+		<p>
+			It matters here for 1 reason above the others.
+		</p>
+		<p>
+			<a href="fieldata/">FIELDATA</a> set aside part of its code space for what it called <strong>supervisory codes</strong> — characters that are not characters, whose job is to control the equipment rather than print something.
+		</p>
+		<p>
+			I.e., in-band control-codes, as a deliberate design decision rather than as an inherited tape convention.
+		</p>
+		<p>
+			That idea goes straight into <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a>, and it is the reason <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> has a control-code region at all.
+		</p>
+		<p>
+			There is a point of genuine disagreement about <a href="fieldata/">FIELDATA</a>'s width that this article will not pretend to settle.
+		</p>
+		<p>
+			Some accounts describe <a href="fieldata/">FIELDATA</a> as a <strong>6-bit</strong> code.
+			Others describe it as a <strong>7-bit</strong> code — 6 data bits plus a seventh, sometimes called the <em>tag</em> bit.
+		</p>
+		<p>
+			Both are defensible, and I suspect both are true of different documents at different dates, since the project ran for years.
+			What is not in doubt is that UNIVAC shipped machines using a 6-bit <a href="fieldata/">FIELDATA</a>-derived code, and that the <abbr title="United States">U.S.</abbr> military specification is the one usually cited for 7.
+		</p>
+		<p>
+			I have not read the Signal Corps specification directly.
+			Where this article needs <a href="fieldata/">FIELDATA</a> to be a particular width, it says which account it is using.
+		</p>
+	</section>
+	<section>
+		<h1><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</h1>
+		<p>
+			<a href="dec-sixbit/"><strong><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</strong></a> is the six-bit code most programmers have actually met, usually by accident, usually in a file format.
+		</p>
+		<p>
+			Its definition is 1 line.
+		</p>
+		<p>
+			Take <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> <code>32</code> through <code>95</code> — space through underscore — and <strong>subtract 32</strong>.
+		</p>
+		<figure>
+<pre>
+ASCII     SIXBIT
+0x20  ->  0x00   (space)
+0x21  ->  0x01   !
+...
+0x30  ->  0x10   0
+...
+0x41  ->  0x21   A
+...
+0x5A  ->  0x3A   Z
+0x5F  ->  0x3F   _
+</pre>
+			<figcaption>
+				<code>sixbit = ascii - 32</code>, and <code>ascii = sixbit + 32</code>.
+			</figcaption>
+		</figure>
+		<p>
+			That is all of it.
+			64 contiguous <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> characters, slid down to start at zero.
+		</p>
+		<p>
+			And because the <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> range it takes is contiguous and already in order, <a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a> <strong>sorts correctly</strong> with a plain integer compare.
+			Which, as the previous section says, is not something you got for free in 1960.
+		</p>
+		<p>
+			On a PDP-10, with its 36-bit word, you get exactly <strong>6 characters per word</strong>.
+			And <abbr title="Digital Equipment Corporation">DEC</abbr>'s assembler, MACRO-10, lets you write that directly — <code>SIXBIT</code> sits alongside <code>ASCII</code> and <code>ASCIZ</code> as a pseudo-op.<sup><a id="cite-macro10-a" href="#ref-macro10">6</a></sup>
+		</p>
+		<figure>
+<pre>
+	SIXBIT	/HELLO/
+</pre>
+			<figcaption>
+				1 word. 5 characters and a trailing space.
+			</figcaption>
+		</figure>
+		<p>
+			Which brings up the gotcha.
+		</p>
+		<p>
+			<a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a> has <strong>no <abbr title="null">NUL</abbr></strong>.
+			Code <code>0</code> is <em>space</em>, because space was <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> <code>32</code> and <code>32 - 32 = 0</code>.
+		</p>
+		<p>
+			So there is no terminator, and a short string padded out to fill its word is padded with <em>spaces</em>.
+			Not with nothing — there is no <q>nothing</q> available.
+		</p>
+		<p>
+			I.e., in <a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a>, <code>"HELLO"</code> and <code>"HELLO "</code> are the same stored word, and you cannot tell them apart afterwards.
+			Trailing spaces are not data.
+			They are padding, and they are invisible.
+		</p>
+		<p>
+			This is why <abbr title="Digital Equipment Corporation">DEC</abbr> filenames on TOPS-10 are <strong>6 characters plus a 3-character extension</strong>.
+			The 6 is 1 word of <a href="dec-sixbit/">SIXBIT</a>.
+			The 3 is half of another.
+		</p>
+		<p>
+			It is not a limit anybody chose for usability reasons.
+			It is the word size, showing through the user interface.
+		</p>
+		<p>
+			There is 1 more thing to say about <a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a>, but it only makes sense after the <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> sections.
+			See <a href="#the-six-bit-fossil-in-ascii">below</a>.
+		</p>
+	</section>
+	<section>
+		<h1><abbr title="Control Data Corporation">CDC</abbr> Display Code</h1>
+		<p>
+			<a href="cdc-display-code/"><strong>Display code</strong></a> is <abbr title="Control Data Corporation">CDC</abbr>'s six-bit code, used on the 6000 series and its descendants.
+		</p>
+		<p>
+			The machines had <strong>60-bit words</strong>, so display code packs <strong>10 characters per word</strong>, which is the highest ratio in the table above and a genuinely nice number to work with.
+		</p>
+		<p>
+			It is also the source of my favourite framing bug in the history of character encoding.
+		</p>
+		<p>
+			<abbr title="Control Data Corporation">CDC</abbr> shipped display code in 2 variants: a <strong>63-character</strong> set and a <strong>64-character</strong> set.
+		</p>
+		<p>
+			The difference is the code <code>00</code>.
+			In the 64-character set, <code>00</code> is the <strong>colon</strong>.
+			In the 63-character set, <code>00</code> is nothing at all.
+		</p>
+		<p>
+			Why give up a character?
+		</p>
+		<p>
+			Because of <strong>end-of-line</strong>.
+			A line of text that does not fill its 60-bit word gets padded with zeros, and the convention for finding the end of a line was to look for a run of zero bits at the end of the word.
+		</p>
+		<p>
+			But if <code>00</code> is a real character, then a line ending in a colon ends with 6 zero bits — and the software reads that as padding and truncates the line.
+		</p>
+		<p>
+			I.e., <strong>a colon at the end of a line could eat the colon</strong>.
+		</p>
+		<p>
+			So installations chose.
+			Keep 64 characters and have a colon that is unsafe in certain positions, or drop to 63 and have an unambiguous terminator.
+			Sites ran both, and files did not always travel between them intact.<sup><a id="cite-wp6bit-a" href="#ref-wp6bit">7</a></sup>
+		</p>
+		<p>
+			The general lesson is one that keeps recurring.
+			When a code has no spare values, <strong>in-band framing has to steal one</strong> — and whatever it steals, somebody needed.
+		</p>
+	</section>
+	<section>
+		<h1>Other Six-Bit Codes</h1>
+		<p>
+			A short catalogue, because the family is larger than the famous members.<sup><a href="#ref-wp6bit">7</a></sup>
+		</p>
+		<ul>
+			<li><a href="icl-1900/"><strong><abbr title="International Computers Limited">ICL</abbr> 1900</strong></a> — a British 24-bit machine, so 4 characters per word.</li>
+			<li><a href="burroughs-bic/"><strong>Burroughs <abbr title="Burroughs Internal Code">BIC</abbr></strong></a> — 48-bit words, 8 characters per word.</li>
+			<li><a href="gost/"><strong><abbr title="Gosudarstvennyy Standart">GOST</abbr> six-bit</strong></a> — the Soviet six-bit code, which had to fit <em>Cyrillic</em> into the same 64 slots. Lower-case was never on the table.</li>
+			<li><a href="teletypesetter/"><strong>Teletypesetter</strong></a> — the newspaper wire code, 6 bits, with shift codes for upper and lower case because typesetting actually needs both.</li>
+			<li><a href="magnetic-stripe/"><strong>Magnetic stripe, track 1</strong></a> — 6 data bits plus odd parity. Still in your wallet.</li>
+		</ul>
+		<p>
+			Braille is sometimes listed in this company.
+			It is a 6-element code and it predates all of the above by over a century, but its 6 dots are a <em>tactile cell</em> rather than a machine word, so the resemblance is real but the cause is unrelated.
+			I mention it to set it aside.
+		</p>
+	</section>
+	<section>
+		<h1>Getting Past 64</h1>
+		<p>
+			64 is not enough, and everybody knew it.
+			There are 2 ways out, and both are still in use.
+		</p>
+		<section>
+			<h1>Way Out 1: Shift Codes</h1>
+			<p>
+				Steal a character to mean <q>change the meaning of what follows.</q>
+			</p>
+			<p>
+				This is the telegraph's answer — <code>FIGS</code> and <code>LTRS</code> — and it carried forward into <code>SO</code> and <code>SI</code>, shift-out and shift-in, which are still sitting in <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> at <code>0x0E</code> and <code>0x0F</code> doing nothing much.
+			</p>
+			<p>
+				It works, and it has a known cost.
+			</p>
+			<p>
+				The encoding becomes <strong>stateful</strong>.
+				You cannot interpret a character without knowing the shift state, which means you cannot start reading in the middle, you cannot seek, and you cannot concatenate 2 fragments without checking.
+			</p>
+			<p>
+				And if 1 shift character is lost or corrupted, <em>everything after it is wrong</em> until the next shift arrives.
+				Not 1 character wrong — all of them.
+			</p>
+			<p>
+				This is the property that standards committees came to dislike, and we will see them say so in the next section.
+			</p>
+		</section>
+		<section>
+			<h1>Way Out 2: Change The Radix</h1>
+			<p>
+				The second way out is cleverer, and it is a genuinely good trick.
+			</p>
+			<p>
+				<strong>Stop treating a character as a fixed-width field.</strong>
+				If you only need <em>n</em> distinct characters, treat a string as a number in base <em>n</em>.
+			</p>
+			<p>
+				<a href="squoze/"><strong>SQUOZE</strong></a>, from the SHARE Operating System for the <abbr title="International Business Machines">IBM</abbr> 709, is the classic example.
+				It uses an alphabet of <strong>50</strong> characters — blank, the 10 digits, the 26 letters, and 13 specials — numbered <code>0</code> through <code>49</code>.<sup><a href="#ref-sos">5</a></sup>
+			</p>
+			<p>
+				Then it packs 6 of them into a 36-bit word.
+			</p>
+			<p>
+				The obvious way to do that would be 1 base-50 number over all 6 characters, since 50<sup>6</sup> is about 1.56&times;10<sup>10</sup> and 2<sup>34</sup> is about 1.72&times;10<sup>10</sup>, so it fits.
+			</p>
+			<p>
+				That is <em>not</em> what SOS does, and the real method is more interesting.
+			</p>
+			<p>
+				The manual gives it directly.
+				For a symbol <code>ABCDEF</code>, the stored value is:
+			</p>
+			<figure>
+<pre>
+(A*50^2 + B*50 + C) * 2^17  +  (D*50^2 + E*50 + F)
+</pre>
+				<figcaption>
+					<strong>2</strong> independent base-50 triples, 17 bits each.<sup><a href="#ref-sos">5</a></sup>
+				</figcaption>
+			</figure>
+			<p>
+				I.e., 50<sup>3</sup> = 125,000, which fits in 17 bits because 2<sup>17</sup> = 131,072.
+			</p>
+			<p>
+				2 &times; 17 = 34 bits, in a 36-bit word.
+			</p>
+			<p>
+				And the <strong>2 bits left over are the point</strong>.
+				SOS spends them on flags — the sign bit records what kind of symbol this is, and bit 1 records whether the symbol is shorter than 6 characters.
+			</p>
+			<p>
+				So the packing was not chosen to be maximally tight.
+				It was chosen to be tight <em>and leave room</em>, and splitting into 2 halves also means the arithmetic never needs more than single-word precision.
+			</p>
+			<p>
+				<a href="radix-50/"><strong>RADIX-50</strong></a> is <abbr title="Digital Equipment Corporation">DEC</abbr>'s version of the same idea, and the name is a small trap — the <code>50</code> is <em>octal</em>, so the radix is 40 decimal.
+				40<sup>3</sup> = 64,000, which fits in 16 bits, so you get <strong>3 characters in a 16-bit word</strong>.
+			</p>
+			<p>
+				That is where PDP-11 and VAX filenames get their shape.
+			</p>
+			<p>
+				The pattern to take away: when characters are scarce and space is scarcer, you stop aligning characters to bit boundaries and start doing arithmetic.
+				<a href="base64/">Base64</a>, much later, is the same trade run in the opposite direction.
+			</p>
+		</section>
+	</section>
+	<section>
+		<h1>Seven Bits</h1>
+		<p>
+			<cite><abbr title="American Standards Association">ASA</abbr> X3.4-1963</cite> — the first <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> — was approved on <time datetime="1963-06-17">June 17th, 1963</time>.<sup><a id="cite-x34-a" href="#ref-x34">8</a></sup>
+		</p>
+		<p>
+			It is a short document, and its appendices explain the committee's reasoning in a way that modern standards rarely do.
+		</p>
+		<p>
+			The usual story about why six bits lost is the shift-code argument from the previous section — statefulness, error propagation.
+		</p>
+		<p>
+			The standard's own stated reason is <em>different</em>, and I think it is worth giving the standard primacy over the retelling.
+		</p>
+		<p>
+			From <strong>Appendix A3, <q>Set Size</q></strong>:
+		</p>
+		<blockquote>
+			<p>
+				<q>A 7-bit set is the minimum size&hellip; Both a 6-bit and an 8-bit set were considered and rejected — the 6-bit, providing only 64 graphics, could not accommodate essential format effectors, such as <q>carriage return,</q> <q>line feed,</q> <q>horizontal tab,</q> etc; the 8-bit because it provides far more characters than are now needed.</q><sup><a href="#ref-x34">8</a></sup>
+			</p>
+		</blockquote>
+		<p>
+			I.e., six bits did not fail because shift codes are fragile.
+			It failed because <strong>64 graphics leaves nowhere to put carriage-return</strong>.
+		</p>
+		<p>
+			Which is the point from the <q>64 Characters</q> section above, arriving as a formal finding 2 paragraphs into a national standard.
+		</p>
+		<p>
+			Note also what is rejected alongside it.
+			<strong>8 bits was rejected too</strong>, for being wasteful.
+			In <time datetime="1963">1963</time>, 7 was the compromise, not the obvious answer.
+		</p>
+		<p>
+			And the six-bit code was not simply discarded.
+			It was <em>designed into</em> the result, which is the next section.
+		</p>
+	</section>
+	<section id="the-six-bit-fossil-in-ascii">
+		<h1>The Six-Bit Fossil In <abbr title="American Standard Code for Information Interchange">ASCII</abbr></h1>
+		<p>
+			Here is the <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> of <time datetime="1963">1963</time>, described rather than drawn.
+		</p>
+		<p>
+			The code chart is 8 columns of 16 rows.
+			Columns <code>0</code> and <code>1</code> hold control-codes.
+			Columns <code>2</code>, <code>3</code>, <code>4</code> and <code>5</code> hold <strong>nothing but graphics</strong> — space through <code>/</code>, then <code>0</code> through <code>?</code>, then <code>@</code> through <code>O</code>, then <code>P</code> through <code>&#8592;</code>.
+		</p>
+		<p>
+			And columns <code>6</code> and <code>7</code> are printed, in the published standard, as <strong><code>UNASSIGNED</code></strong>.<sup><a href="#ref-x34">8</a></sup>
+		</p>
+		<p>
+			Empty.
+			A third of the code, blank on the page.
+		</p>
+		<p>
+			That blank space is where lower-case would go 2 years later.
+			And the reason it is blank — the reason the capitals are packed into 2 adjacent columns with a hole after them — is six-bit codes.
+		</p>
+		<section>
+			<h1>The Dense Graphic Subset</h1>
+			<p>
+				The 4 solid columns of graphics are deliberate, and the standard says why.
+			</p>
+			<p>
+				<strong>Appendix A4.2</strong>: <q>It was considered essential to have a <strong>dense 64-character subset</strong> which contained only graphics.</q><sup><a href="#ref-x34">8</a></sup>
+			</p>
+			<p>
+				64 characters.
+				Contiguous.
+				No control-codes mixed in.
+			</p>
+			<p>
+				I.e., a <strong>six-bit character code</strong>, embedded inside the 7-bit one, so that a machine with 64-character printers and six-bit words could use the new standard by throwing away a bit.
+			</p>
+			<p>
+				The standard uses the phrase <q><strong>6-bit contraction</strong></q> for this, repeatedly, as a layout requirement.<sup><a href="#ref-x34">8</a></sup>
+			</p>
+			<p>
+				And the committee <em>paid</em> for it.
+				<strong>Appendix A4.3</strong> admits that putting the graphics in the middle 4 columns means 2 bits must be examined to recognise the subset, where <q>a one-bit test would have been sufficient had these graphics been placed in the first four or last four columns</q> — but concludes that <q>this disadvantage is outweighed by the advantages of the dense graphic subset.</q><sup><a href="#ref-x34">8</a></sup>
+			</p>
+			<p>
+				They measured the cost, in gate delays, and took it anyway.
+			</p>
+		</section>
+		<section>
+			<h1>Why Lower-Case Is Where It Is</h1>
+			<p>
+				Now the part that reaches forward into code you have written.
+			</p>
+			<p>
+				The committee had to decide whether to <strong>interleave</strong> the cases — <code>Aa Bb Cc</code>, adjacent pairs — or keep them in separate blocks.
+			</p>
+			<p>
+				Charles E. Mackenzie, who was on the <abbr title="International Business Machines">IBM</abbr> side of this work and later wrote the standard history of it, records the reasoning:
+			</p>
+			<blockquote>
+				<p>
+					<q>&hellip;a major assumption of the standards committee was that data processing applications would, for the foreseeable future, be satisfied with a monocase alphabet&hellip; that <strong>64-character printers would predominate</strong>. So it was important to be able to derive a 64-character, monocase alphabet, graphic subset from the code by simple, not complex, logic.
+					<strong>It was this consideration that weighted the decision against interleaved alphabets.</strong>&hellip; the two undefined columns, 6 and 7, could contain an alphabet of small letters.</q><sup><a id="cite-mackenzie-a" href="#ref-mackenzie">9</a></sup>
+				</p>
+			</blockquote>
+			<p>
+				He lists it as a numbered committee decision:
+			</p>
+			<blockquote>
+				<p>
+					<q><strong>Decision 14.</strong> A 6-bit, 64-character graphic subset should be collapsible out by dropping one of the seven bits.</q><sup><a href="#ref-mackenzie">9</a></sup>
+				</p>
+			</blockquote>
+			<p>
+				So the chain runs like this.
+			</p>
+			<ol>
+				<li>Six-bit machines and 64-character printers were what existed, and would keep existing for a while.</li>
+				<li>So the 7-bit code must contain a clean 64-character graphic subset.</li>
+				<li>So the capitals must sit together, not interleaved with lower-case — interleaving would have needed 6 Boolean equations to extract the monocase alphabet, instead of dropping a bit.</li>
+				<li>So the capitals occupy columns 4 and 5, and columns 6 and 7 are left empty.</li>
+				<li>So when lower-case is finally added, columns 6 and 7 are where it goes.</li>
+				<li>So lower-case sits <strong>exactly 2 columns — 32 — above</strong> upper-case.</li>
+				<li>So case differs by exactly 1 bit.</li>
+			</ol>
+			<p>
+				Which is why <code>c ^ 0x20</code> flips case.
+			</p>
+			<p>
+				<code>0x20</code> is 32.
+				32 is 2 columns.
+				2 columns is the space the capitals needed when they were packed to leave a six-bit subset behind.
+			</p>
+			<p>
+				I.e., <strong>every time you lower-case a letter with a bitwise <abbr title="exclusive or">XOR</abbr>, you are using a property that exists because of machines with 36-bit words and printers that could not print small letters.</strong>
+			</p>
+			<p>
+				The machines are gone.
+				The constant is still 32.
+			</p>
+		</section>
+		<section>
+			<h1>And <abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT, Again</h1>
+			<p>
+				One more thing falls out of this, and it is worth being careful about how it is stated.
+			</p>
+			<p>
+				Inside the 4 graphic columns, bit <code>b7</code> is always the complement of bit <code>b6</code> — that is just what <code>010</code>, <code>011</code>, <code>100</code>, <code>101</code> looks like.
+			</p>
+			<p>
+				So you can take the six-bit contraction as <code>b7 b5 b4 b3 b2 b1</code>, dropping the redundant bit.
+			</p>
+			<p>
+				Do that, and space — <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> <code>0x20</code>, the first character of the subset — becomes <code>000000</code>.
+			</p>
+			<p>
+				Which is <a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a>, exactly.
+			</p>
+			<p>
+				<strong><a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a> is X3.4's own six-bit contraction of X3.4's own dense graphic subset.</strong>
+			</p>
+			<p>
+				I want to be precise about what that claim is and is not.
+			</p>
+			<p>
+				It is a <em>structural</em> identity.
+				The 2 codes are the same because they are both the obvious six-bit reduction of the same 64 characters, and there was only ever 1 sensible way to do that reduction.
+			</p>
+			<p>
+				It is <em>not</em> a claim that somebody at <abbr title="Digital Equipment Corporation">DEC</abbr> read Appendix A and implemented it.
+				I have no evidence of that, and the simpler explanation — that <q>subtract 32</q> is what anyone would do — is probably the true one.
+			</p>
+			<p>
+				Which is rather the point.
+				The committee did not invent the contraction.
+				They noticed what everybody was already doing, and arranged the 7-bit code so that it would keep working.
+			</p>
+			<p>
+				And then, in <strong>Appendix B5</strong>, they declined to bless it: a number of transforms to other set sizes are possible, but <q><strong>None of the transformed sets should be considered standard.</strong></q><sup><a href="#ref-x34">8</a></sup>
+			</p>
+			<p>
+				Make room for it. Do not endorse it.
+			</p>
+		</section>
+	</section>
+	<section>
+		<h1>Eight Bits</h1>
+		<p>
+			The six-bit era ends in <time datetime="1964">1964</time>, and it ends for a commercial reason rather than a technical one.
+		</p>
+		<p>
+			<abbr title="International Business Machines">IBM</abbr> announced <strong>System/360</strong>.
+			It was byte-addressed, the byte was <strong>8 bits</strong>, and the character code was <strong><abbr title="Extended Binary Coded Decimal Interchange Code">EBCDIC</abbr></strong> — which is, revealingly, the old six-bit <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> with 2 more bits bolted on, card ancestry and all.
+		</p>
+		<p>
+			8 bits gave room for lower-case, control-codes and the graphics, all at once, with space left over.
+			The arguments against it from X3.4's Appendix A — <q>far more characters than are now needed</q> — stopped being true almost immediately.
+		</p>
+		<p>
+			7-track tape, 6 data tracks and a parity track, gave way to 9-track, 8 data tracks and parity.
+		</p>
+		<p>
+			And since 360s sold in enormous numbers, the 8-bit byte became the thing everything else had to interoperate with.
+		</p>
+		<p>
+			But the clearest record of the ending is not a machine.
+			It is a pair of document titles.
+		</p>
+		<figure>
+			<table>
+				<thead>
+					<tr><th>Standard</th><th>Date</th><th>Title</th></tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><abbr title="International Organization for Standardization">ISO</abbr>/R 646</td>
+						<td><time datetime="1967-12">December 1967</time></td>
+						<td><q><strong>6 and 7-bit</strong> coded character sets for information processing interchange</q><sup><a id="cite-iso646r-a" href="#ref-iso646r">10</a></sup></td>
+					</tr>
+					<tr>
+						<td><abbr title="International Organization for Standardization">ISO</abbr> 646</td>
+						<td><time datetime="1973-07">July 1973</time></td>
+						<td><q><strong>7-bit</strong> coded character set for information processing interchange</q><sup><a id="cite-iso646-a" href="#ref-iso646">11</a></sup></td>
+					</tr>
+				</tbody>
+			</table>
+			<figcaption>
+				The same committee, the same 16 pages, 1 word deleted.
+			</figcaption>
+		</figure>
+		<p>
+			The <time datetime="1967">1967</time> Recommendation carried a six-bit code as a standardised option.
+			The <time datetime="1973">1973</time> revision — which says on its face that it replaces the 1967 one — does not.
+		</p>
+		<p>
+			So the six-bit character code has a date of death, and a document number.
+		</p>
+		<p>
+			A note on confidence: I have read these titles from a standards catalogue, and I have <em>not</em> read the body of either document, so I can tell you that <abbr title="International Organization for Standardization">ISO</abbr>/R 646 contained a six-bit code but not what its chart looked like.
+			The <abbr title="International Organization for Standardization">ISO</abbr> web site refuses automated requests, so this was as far as I could get without buying a withdrawn standard.
+		</p>
+	</section>
+	<section>
+		<h1>Six Bits Today</h1>
+		<p>
+			And yet you have almost certainly used a six-bit character code this week.
+		</p>
+		<p>
+			The reason changed completely.
+			The number did not.
+		</p>
+		<p>
+			In <time datetime="1960">1960</time>, 6 bits was about <strong>fitting characters into words</strong>.
+			Today it is about <strong>getting binary data through a channel that only accepts text</strong> — which is the same problem wearing a different coat, since both are <q>I have <em>n</em> bits and a container that is not <em>n</em> bits wide.</q>
+		</p>
+		<p>
+			<a href="base64/"><strong>Base64</strong></a> takes 3 octets — 24 bits — and re-cuts them into <strong>4 groups of 6 bits</strong>, each group indexing a 64-character alphabet.<sup><a id="cite-rfc4648-a" href="#ref-rfc4648">12</a></sup>
+		</p>
+		<figure>
+<pre>
+3 octets in                 4 characters out
+
++--------+--------+--------+
+|   24 bits of input       |
++--------+--------+--------+
++------+------+------+------+
+|  c0  |  c1  |  c2  |  c3  |
++------+------+------+------+
+</pre>
+			<figcaption>
+				24 is the least common multiple of 6 and 8, which is the whole trick.
+			</figcaption>
+		</figure>
+		<p>
+			<strong>uuencode</strong>, written for Unix-to-Unix mail in <time datetime="1980">1980</time>, does the same 6-bit regrouping and then maps each value to a printable character by <strong>adding 32</strong>.<sup><a href="#ref-wp6bit">7</a></sup>
+		</p>
+		<p>
+			Which is <a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a>'s transform, inverted, reinvented about 20 years later for an unrelated reason.
+		</p>
+		<p>
+			(It is also where uuencode's famous bug comes from — value <code>0</code> maps to <code>32</code>, which is a <em>space</em>, and plenty of mail software ate trailing spaces.
+			The usual fix was to map <code>0</code> to a backtick instead.
+			The same trailing-space problem as the PDP-10, 20 years on, for the same arithmetic reason.)
+		</p>
+		<p>
+			<a href="ais/"><strong><abbr title="Automatic Identification System">AIS</abbr></strong></a>, the system ships use to broadcast their position, armours its binary payload into six-bit characters the same way, and the encoding is still called <q>six-bit <abbr title="American Standard Code for Information Interchange">ASCII</abbr></q> in the specification.<sup><a href="#ref-wp6bit">7</a></sup>
+		</p>
+		<p>
+			So the six-bit character code outlived every machine that made it necessary.
+		</p>
+		<p>
+			It stopped being a way to store text and became a way to <em>move</em> it.
+		</p>
+	</section>
+	<section>
+		<h1>Timeline</h1>
+		<figure>
+			<table>
+				<thead>
+					<tr><th>When</th><th>What</th></tr>
+				</thead>
+				<tbody>
+					<tr><td><time datetime="1928">1928</time></td><td><abbr title="International Business Machines">IBM</abbr>'s 80-column rectangular-hole <a href="punched-card/">punched card</a>. 12 rows: 3 zones &amp; 10 digits, i.e. 2 bits &amp; 4 bits.</td></tr>
+					<tr><td><time datetime="1957">1957</time></td><td><a href="fieldata/">FIELDATA</a> work begins at the <abbr title="United States">U.S.</abbr> Army Signal Corps.</td></tr>
+					<tr><td><time datetime="1959">1959</time></td><td><abbr title="International Business Machines">IBM</abbr> 1401 announced. <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> with bits named <code>B A 8 4 2 1</code>.</td></tr>
+					<tr><td><time datetime="1960">1960</time></td><td><abbr title="Digital Equipment Corporation">DEC</abbr> PDP-1 ships with <a href="fio-dec/">FIO-DEC</a>. <abbr title="European Computer Manufacturers Association">ECMA</abbr>'s technical committee first meets in <time datetime="1960-12">December</time>.</td></tr>
+					<tr><td><time datetime="1961-06">June 1961</time></td><td><cite>SHARE Operating System Reference Manual</cite> — <a href="squoze/">SQUOZE</a>, and storage-vs-tape <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> in 1 table.</td></tr>
+					<tr><td><time datetime="1963-03-29">March 29th, 1963</time></td><td><abbr title="European Computer Manufacturers Association">ECMA</abbr>-1 adopted. A <em>six-bit</em> code, called <q>the first of a family of sets.</q></td></tr>
+					<tr><td><time datetime="1963-06-17">June 17th, 1963</time></td><td><cite><abbr title="American Standards Association">ASA</abbr> X3.4-1963</cite> approved. Columns 6 and 7 <code>UNASSIGNED</code>; the <q>6-bit contraction</q> written into the appendices.</td></tr>
+					<tr><td><time datetime="1964">1964</time></td><td><abbr title="International Business Machines">IBM</abbr> System/360 and <abbr title="Extended Binary Coded Decimal Interchange Code">EBCDIC</abbr>. The 8-bit byte. Also the <a href="cdc-display-code/"><abbr title="Control Data Corporation">CDC</abbr> 6600</a>, 60-bit words, 10 characters each.</td></tr>
+					<tr><td><time datetime="1965">1965</time></td><td>X3.4-1965, and <abbr title="European Computer Manufacturers Association">ECMA</abbr>-6. Lower-case arrives in columns 6 and 7.</td></tr>
+					<tr><td><time datetime="1967-12">December 1967</time></td><td><abbr title="International Organization for Standardization">ISO</abbr>/R 646 — <q>6 and 7-bit coded character sets&hellip;</q></td></tr>
+					<tr><td><time datetime="1973-07">July 1973</time></td><td><abbr title="International Organization for Standardization">ISO</abbr> 646 — <q>7-bit coded character set&hellip;</q> The 6 is gone.</td></tr>
+					<tr><td><time datetime="1980">1980</time></td><td>uuencode. 6-bit groups, plus 32.</td></tr>
+					<tr><td><time datetime="2006">2006</time></td><td><abbr title="Request for Comments">RFC</abbr> 4648 standardises <a href="base64/">Base64</a>. 24 bits in, 4 six-bit characters out.</td></tr>
+				</tbody>
+			</table>
+			<figcaption>
+				Dates are approximate where a project ran for years rather than happening on a day.
+			</figcaption>
+		</figure>
+	</section>
+	<section>
+		<h1>See Also</h1>
+		<ul>
+			<li><a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a></li>
+			<li><a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr> &amp; <abbr title="Binary Coded Decimal Interchange Code">BCDIC</abbr></a></li>
+			<li><a href="fieldata/">FIELDATA</a></li>
+			<li><a href="cdc-display-code/"><abbr title="Control Data Corporation">CDC</abbr> Display Code</a></li>
+			<li><a href="fio-dec/">FIO-DEC</a></li>
+			<li><a href="squoze/">SQUOZE</a></li>
+			<li><a href="radix-50/">RADIX-50</a></li>
+			<li><a href="punched-card/">The Punched Card</a></li>
+			<li><a href="shift-codes/">Shift Codes</a></li>
+			<li><a href="base64/">Base64</a></li>
+		</ul>
+		<p>
+			Also see also:
+		</p>
+		<ul>
+			<li><a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a></li>
+			<li><a href="/ascii/history/">The History of <abbr title="American Standard Code for Information Interchange">ASCII</abbr></a></li>
+		</ul>
+	</section>
+	<section>
+		<h1>References</h1>
+		<p>
+			Where a note says <em>via</em>, I have not seen the underlying source directly.
+			I am relying on another source's report of it.
+		</p>
+		<p>
+			Most of the primary documents below are scans, and a few of them are scans with the <abbr title="optical character recognition">OCR</abbr> mangled.
+			Where I have transcribed a table by eye from an image, the note says so.
+		</p>
+		<ol>
+			<li id="ref-jones">
+				Douglas W. Jones.
+				<cite><a href="https://homepage.divms.uiowa.edu/~jones/cards/codes.html">Punched Card Codes</a></cite>.
+				The University of Iowa Department of Computer Science.
+				The derivation of 6 bits from 3 zone rows and 10 digit rows.
+				<a href="#cite-jones-a">&#8617;</a>
+			</li>
+			<li id="ref-1401">
+				<cite><a href="http://bitsavers.org/pdf/ibm/1401/A24-1403-5_1401_Reference_Apr62.pdf"><abbr title="International Business Machines">IBM</abbr> 1401 Data Processing System Reference Manual</a></cite>, A24-1403-5, <time datetime="1962-04">April 1962</time>.
+				Bit names from the <q>Parity Checking</q> section: <q>A character P has a binary-coded decimal equivalent of <strong>B 4 2 1</strong>.</q>
+				Zone mapping from Figure 13: no zone bits; <code>A</code>-bit using 0-zone; <code>B</code>-bit using 11-zone; <code>A</code>-<code>B</code>-bit using 12-zone.
+				Via bitsavers.
+				<a href="#cite-1401-a">&#8617;</a>
+			</li>
+			<li id="ref-pdp1">
+				<cite><a href="https://bitsavers.org/pdf/dec/pdp1/F15D_PDP1_Handbook_Oct63.pdf">PDP-1 Handbook</a></cite>, F15D, <abbr title="Digital Equipment Corporation">DEC</abbr>, <time datetime="1963-10">October 1963</time>, page 68.
+				The <a href="fio-dec/">FIO-DEC</a> / Concise Code table.
+				Transcribed by eye from the page image.
+				Via bitsavers.
+				<a href="#cite-pdp1-a">&#8617;</a>
+			</li>
+			<li id="ref-ecma1">
+				<cite><a href="https://ecma-international.org/wp-content/uploads/ECMA-1_1st_edition_march_1963.pdf"><abbr title="European Computer Manufacturers Association">ECMA</abbr>-1: <abbr title="European Computer Manufacturers Association">ECMA</abbr> Standard for a 6-Bit Input/Output Character Code</a></cite>, 1st edition, <time datetime="1963-03">March 1963</time>.
+				Adopted <time datetime="1963-03-29">March 29th, 1963</time>; the technical committee first met in <time datetime="1960-12">December 1960</time>.
+				<a href="#cite-ecma1-a">&#8617;</a>
+			</li>
+			<li id="ref-sos">
+				<cite><a href="http://bitsavers.org/pdf/ibm/share/SOS_Reference_Manual_Jun61.pdf">SHARE Operating System Reference Manual</a></cite>, <time datetime="1961-06">June 1961</time>.
+				Appendix 1, <q>Table of Permissible Characters</q>, for the storage / tape <abbr title="Binary Coded Decimal">BCD</abbr> comparison and the 50-character <a href="squoze/">SQUOZE</a> alphabet.
+				Appendix 3, <q><a href="squoze/">SQUOZE</a> Deck Format</q>, for the packing formula.
+				The character table is printed with its column headings rotated 90&deg;, which defeats <abbr title="optical character recognition">OCR</abbr>; I transcribed it by eye from the page image.
+				Via bitsavers.
+				<a href="#cite-sos-a">&#8617;</a>
+			</li>
+			<li id="ref-macro10">
+				<abbr title="Digital Equipment Corporation">DEC</abbr> MACRO-10 assembler documentation, which lists <code>SIXBIT</code> as a pseudo-op alongside <code>ASCII</code> and <code>ASCIZ</code>.
+				<a href="#cite-macro10-a">&#8617;</a>
+			</li>
+			<li id="ref-wp6bit">
+				<cite><a href="https://en.wikipedia.org/wiki/Six-bit_character_code">Six-bit character code</a></cite>.
+				Wikipedia.
+				Used for the survey material — <a href="cdc-display-code/"><abbr title="Control Data Corporation">CDC</abbr></a>'s 63- vs 64-character sets and the colon problem, <a href="icl-1900/"><abbr title="International Computers Limited">ICL</abbr> 1900</a>, <a href="gost/"><abbr title="Gosudarstvennyy Standart">GOST</abbr></a>, <a href="burroughs-bic/">Burroughs <abbr title="Burroughs Internal Code">BIC</abbr></a>, <a href="teletypesetter/">Teletypesetter</a>, <a href="magnetic-stripe/">magnetic stripe track 1</a>, uuencode and <a href="ais/"><abbr title="Automatic Identification System">AIS</abbr></a>.
+				I have <em>not</em> gone to the primary sources for these; where this article relies on them it says <q>via</q> here.
+				<a href="#cite-wp6bit-a">&#8617;</a>
+			</li>
+			<li id="ref-x34">
+				<cite><a href="https://www.sensitiveresearch.com/Archive/CharCodeHist/X3.4-1963/">American Standard Code for Information Interchange</a></cite>, <abbr title="American Standards Association">ASA</abbr> X3.4-1963.
+				Approved <time datetime="1963-06-17">June 17th, 1963</time>; sponsor, the Business Equipment Manufacturers Association.
+				Quotations from &sect;2 (the code chart), Appendix A3 <q>Set Size</q>, A4.2, A4.3, the repeated phrase <q>6-bit contraction</q>, and Appendix B5 <q>Related Larger and Smaller Sets</q>.
+				Read from the page scans.
+				<a href="#cite-x34-a">&#8617;</a>
+			</li>
+			<li id="ref-mackenzie">
+				Charles E. Mackenzie.
+				<cite><a href="https://textfiles.meulie.net/bitsaved/Books/Mackenzie_CodedCharSets.pdf">Coded Character Sets, History and Development</a></cite>.
+				Addison-Wesley, <time datetime="1980">1980</time>.
+				The interleaving discussion is at pages 227&ndash;228; <q>Decision 14</q> is at page 237, &sect;14.5 <q>Decisions from Criteria</q>, alongside Decision 13 (cases separate, not interleaved) and Decision 15 (the 3-column <abbr title="Binary Coded Decimal">BCD</abbr> arrangement rejected).
+				Read from the page scans; the <abbr title="Portable Document Format">PDF</abbr> has no text layer.
+				<a href="#cite-mackenzie-a">&#8617;</a>
+			</li>
+			<li id="ref-iso646r">
+				<cite><abbr title="International Organization for Standardization">ISO</abbr>/R 646:1967-12 — 6 and 7-bit coded character sets for information processing interchange</cite>.
+				Withdrawn; 16 pages.
+				Title taken from the <a href="https://www.dinmedia.de/en/standard/iso-r-646/296732365"><abbr title="Deutsches Institut für Normung">DIN</abbr> Media catalogue entry</a>, because <a href="https://www.iso.org/">iso.org</a> refuses automated requests.
+				I have not read the document itself.
+				<a href="#cite-iso646r-a">&#8617;</a>
+			</li>
+			<li id="ref-iso646">
+				<cite><abbr title="International Organization for Standardization">ISO</abbr> 646:1973-07 — 7-bit coded character set for information processing interchange</cite>.
+				Withdrawn; 16 pages.
+				<q>This document replaces <abbr title="International Organization for Standardization">ISO</abbr>/R 646:1967-12.</q>
+				Title taken from the <a href="https://www.dinmedia.de/en/standard/iso-646/296732298"><abbr title="Deutsches Institut für Normung">DIN</abbr> Media catalogue entry</a>.
+				The <time datetime="1983">1983</time> edition continues the pattern: <q>Information processing — <abbr title="International Organization for Standardization">ISO</abbr> 7-bit coded character set for information interchange</q>.
+				<a href="#cite-iso646-a">&#8617;</a>
+			</li>
+			<li id="ref-rfc4648">
+				S. Josefsson.
+				<cite><a href="https://www.rfc-editor.org/rfc/rfc4648">The Base16, Base32, and Base64 Data Encodings</a></cite>.
+				<abbr title="Request for Comments">RFC</abbr> 4648, <abbr title="Internet Engineering Task Force">IETF</abbr>, <time datetime="2006-10">October 2006</time>.
+				<a href="#cite-rfc4648-a">&#8617;</a>
+			</li>
+		</ol>
+	</section>
+	<footer>
+		<include src="author.html"></include>
+		<include src="license.html"></include>
+	</footer>
+</article>
+</main>
+</body>
+</html>
