@@ -49,8 +49,80 @@
 		Not as bytes — but as <strong>6-bit groups</strong> packed into machine <strong>words</strong>.
 	</p>
 	<p>
+		A <strong>word</strong> is the thing those machines counted in.
+		It is the chunk of memory the machine fetched, stored, and did arithmetic on in 1 go — the unit the hardware was actually built around, the way ours is built around the 8-bit byte.
+	</p>
+	<p>
+		The difference is that a word was <em>bigger</em> than a byte, and — unlike the byte — its size was <em>not</em> standard.
+		It was a property of the machine you happened to own.
+	</p>
+	<figure>
+<pre>
+6-bit characters, packed into 3 different machine words
+
+DEC PDP-1, 18-bit word = 3 characters
++---+---+---+
+| S | I | X |
++---+---+---+
+
+IBM 704, 36-bit word = 6 characters
++---+---+---+---+---+---+
+| S | I | X | B | I | T |
++---+---+---+---+---+---+
+
+CDC 6600, 60-bit word = 10 characters
++---+---+---+---+---+---+---+---+---+---+
+| S | I | X | B | I | T | C | O | D | E |
++---+---+---+---+---+---+---+---+---+---+
+
+every cell is exactly 6 bits wide
+</pre>
+		<figcaption>
+			The same 6-bit characters, in 3 different word sizes.
+			Change the word, and you change how many characters live in it.
+			(Upper-case only — which is all a six-bit code had room for. More on that below.)
+		</figcaption>
+	</figure>
+	<p>
+		So <q>how many 6-bit groups went into a word?</q> has no single answer.
+		<strong>3</strong>, <strong>4</strong>, <strong>6</strong>, <strong>8</strong>, <strong>10</strong> and <strong>12</strong> were all real, shipping machines.
+		<a href="#why-six">Why Six</a>, below, has the full list — and the reason the answer was always a whole number.
+	</p>
+	<p>
 		That <time datetime="1951">1951</time> is a real date.
 		The Ferranti Mark 1, the UNIVAC I and <abbr title="Lyons Electronic Office">LEO</abbr> I all went to work that year — 3 machines, in 3 countries, within 7 months of each other.<sup><a id="cite-chm-a" href="#ref-chm">1</a></sup>
+	</p>
+	<p>
+		Those 3 machines also answer the obvious follow-up question, which is whether <em>any</em> of this was standard.
+		It was not.
+	</p>
+	<figure>
+		<table>
+			<thead>
+				<tr>
+					<th>Machine, <time datetime="1951">1951</time></th>
+					<th>Word size</th>
+					<th>Character size</th>
+					<th>Characters per word</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td>Ferranti Mark 1</td><td>40 bits</td><td>5 bits</td><td>8</td></tr>
+				<tr><td>UNIVAC I</td><td>72 bits</td><td><strong>6 bits</strong></td><td><strong>12</strong></td></tr>
+				<tr><td><abbr title="Lyons Electronic Office">LEO</abbr> I</td><td>35 bits</td><td>4 bits</td><td>8</td></tr>
+			</tbody>
+		</table>
+		<figcaption>
+			3 machines, 3 word sizes, 3 character sizes.
+			The Ferranti Mark 1’s addressable unit was really a 20-bit <em>line</em>, with a number occupying 2 consecutive lines — 40 bits is the figure usually quoted, and the 1 used here.
+			The Ferranti Mark 1 used the teleprinter’s 5-bit code;<sup><a id="cite-ferranti-a" href="#ref-ferranti">2</a></sup> the UNIVAC I held <q>twelve 6-bit characters</q> per word, plus 1 parity bit each, making 84 bits of actual storage;<sup><a id="cite-univac1-a" href="#ref-univac1">3</a></sup> <abbr title="Lyons Electronic Office">LEO</abbr> I used 4-bit characters, 8 to a long word.<sup><a id="cite-leo1-a" href="#ref-leo1">4</a></sup>
+		</figcaption>
+	</figure>
+	<p>
+		Which qualifies the claim this article opened with.
+		Six bits was not <em>waiting</em> at the start of commercial computing.
+		In <time datetime="1951">1951</time> it was 1 option among several — and it happened to be on the 1 of those 3 machines that went on to sell in quantity.
+		It won over the next few years, and then it held for about 15.
 	</p>
 	<p>
 		That <time datetime="1970">1970</time> is a judgement call.
@@ -142,7 +214,7 @@
 			We will come back to it.
 		</p>
 	</section>
-	<section>
+	<section id="why-six">
 		<h1>Why Six</h1>
 		<p>
 			The modern answer to <q>how wide is a character?</q> is <q>8 bits, obviously.</q>
@@ -178,12 +250,13 @@
 					<tr><td>UNIVAC 1100 series</td><td>36 bits</td><td>6</td><td>4, with 4 bits wasted</td></tr>
 					<tr><td><a href="burroughs-bic/">Burroughs B5500</a></td><td>48 bits</td><td>8</td><td>6</td></tr>
 					<tr><td><a href="cdc-display-code/"><abbr title="Control Data Corporation">CDC</abbr> 6600</a></td><td>60 bits</td><td>10</td><td>7, with 4 bits wasted</td></tr>
+					<tr><td>UNIVAC I</td><td>72 bits</td><td>12</td><td>9</td></tr>
 				</tbody>
 			</table>
 			<figcaption>
 				Word sizes, and what they hold.
 				<strong>6</strong> divides 18, 24, 36, 48 and 60.
-				<strong>8</strong> divides only 24 and 48.
+				<strong>8</strong> divides only 24, 48 and 72.
 			</figcaption>
 		</figure>
 		<p>
@@ -277,13 +350,13 @@ the same word holding 8-bit characters
 				2 + 4 = <strong>6</strong>.
 			</p>
 			<p>
-				So the card was <em>already</em> a six-bit code, written in holes.<sup><a id="cite-jones-a" href="#ref-jones">2</a></sup>
+				So the card was <em>already</em> a six-bit code, written in holes.<sup><a id="cite-jones-a" href="#ref-jones">5</a></sup>
 				When somebody needed to put a card into memory, the encoding was not designed.
 				It was <em>read off</em>.
 			</p>
 			<p>
 				The bits even kept the card's names.
-				On an <a href="bcd/"><abbr title="International Business Machines">IBM</abbr> 1401</a> they are called <code>B</code>, <code>A</code>, <code>8</code>, <code>4</code>, <code>2</code>, <code>1</code> — <code>B</code> and <code>A</code> being the 2 zone bits, and <code>8 4 2 1</code> the weighted digit bits.<sup><a id="cite-1401-a" href="#ref-1401">3</a></sup>
+				On an <a href="bcd/"><abbr title="International Business Machines">IBM</abbr> 1401</a> they are called <code>B</code>, <code>A</code>, <code>8</code>, <code>4</code>, <code>2</code>, <code>1</code> — <code>B</code> and <code>A</code> being the 2 zone bits, and <code>8 4 2 1</code> the weighted digit bits.<sup><a id="cite-1401-a" href="#ref-1401">6</a></sup>
 			</p>
 			<p>
 				That naming is still the standard way to write a card-derived six-bit code, and this article uses it.
@@ -312,7 +385,7 @@ the same word holding 8-bit characters
 			<p>
 				And it is modal, in 1960, on a computer.
 				In <a href="fio-dec/">FIO-DEC</a>, <code>a</code> and <code>A</code> are <em>the same code</em>, <code>61</code> octal.
-				Case is carried by separate <code>Lower Case</code> and <code>Upper Case</code> characters, <code>72</code> and <code>74</code>.<sup><a id="cite-pdp1-a" href="#ref-pdp1">4</a></sup>
+				Case is carried by separate <code>Lower Case</code> and <code>Upper Case</code> characters, <code>72</code> and <code>74</code>.<sup><a id="cite-pdp1-a" href="#ref-pdp1">7</a></sup>
 			</p>
 			<p>
 				I.e., a 1960 computer that inherited a telegraph's solution to a problem telegraphy had in the 1870s.
@@ -328,16 +401,16 @@ the same word holding 8-bit characters
 				It is where in-band control-codes get taken seriously as a design problem rather than as a tape-equipment accident.
 			</p>
 			<p>
-				<strong><abbr title="European Computer Manufacturers Association">ECMA</abbr>-1</strong> came out of a European committee that first met in <time datetime="1960-12">December 1960</time> and adopted the result on <time datetime="1963-03-29">March 29th, 1963</time>.<sup><a id="cite-ecma1-a" href="#ref-ecma1">5</a></sup>
+				<strong><abbr title="European Computer Manufacturers Association">ECMA</abbr>-1</strong> came out of a European committee that first met in <time datetime="1960-12">December 1960</time> and adopted the result on <time datetime="1963-03-29">March 29th, 1963</time>.<sup><a id="cite-ecma1-a" href="#ref-ecma1">8</a></sup>
 			</p>
 			<p>
 				2 sentences from <abbr title="European Computer Manufacturers Association">ECMA</abbr>-1 are worth quoting, because they tell you what the committees thought they were doing.
 			</p>
 			<p>
-				<q>This character set is the first of a family of sets.</q><sup><a href="#ref-ecma1">5</a></sup>
+				<q>This character set is the first of a family of sets.</q><sup><a href="#ref-ecma1">8</a></sup>
 			</p>
 			<p>
-				And: <q>This code is not intended to be used as a punched cards standard.</q><sup><a href="#ref-ecma1">5</a></sup>
+				And: <q>This code is not intended to be used as a punched cards standard.</q><sup><a href="#ref-ecma1">8</a></sup>
 			</p>
 			<p>
 				That second one is a <em>deliberate break</em> with the first source, written down.
@@ -362,7 +435,7 @@ the same word holding 8-bit characters
 				By any reasonable account it belongs to the second source and nowhere else.
 			</p>
 			<p>
-				Then you look at where it puts the letters.<sup><a href="#ref-pdp1">4</a></sup>
+				Then you look at where it puts the letters.<sup><a href="#ref-pdp1">7</a></sup>
 			</p>
 			<figure>
 				<table>
@@ -432,7 +505,7 @@ the same word holding 8-bit characters
 				</tbody>
 			</table>
 			<figcaption>
-				The same character, on the same machine, with 2 different six-bit codes depending on whether it is in core or on tape.<sup><a id="cite-sos-a" href="#ref-sos">6</a></sup>
+				The same character, on the same machine, with 2 different six-bit codes depending on whether it is in core or on tape.<sup><a id="cite-sos-a" href="#ref-sos">9</a></sup>
 			</figcaption>
 		</figure>
 		<p>
@@ -457,6 +530,85 @@ the same word holding 8-bit characters
 			<strong>There was no standards process yet.</strong>
 			The codes predate the committees that would have standardised them.
 		</p>
+		<section>
+			<h1>And On The <abbr title="International Business Machines">IBM</abbr> 1401, No Word At All</h1>
+			<p>
+				This article opened by drawing a word as a fixed row of 6-bit cells, and saying that the row’s length was a property of the machine you owned.
+				For most machines of the era, that is right.
+				For 1 of the most widely-used ones, it is wrong — and the exception is worth 2 minutes, because it is the same <abbr title="Binary Coded Decimal">BCD</abbr> character code, wired up to a completely different idea.
+			</p>
+			<p>
+				The <a href="bcd/"><abbr title="International Business Machines">IBM</abbr> 1401</a> is <strong>character-addressed</strong>.
+				Every location in core storage holds exactly 1 six-bit character, and every location has its own address.
+				There is no word size to divide into, because there is no word size.
+			</p>
+			<blockquote>
+				<p>
+					<q>Stored programming involves the concept of words.
+					A 1401 word can be a single character, or a group of characters that represent a complete unit of information.
+					Because <abbr title="International Business Machines">IBM</abbr> 1401 words are <strong>not limited to a specific number of storage positions</strong>, and because each position of core storage is addressable, each word occupies only that number of core-storage locations actually needed for an instruction or data field.</q><sup><a href="#ref-1401">6</a></sup>
+				</p>
+			</blockquote>
+			<p>
+				So where does a word end?
+				<strong>You say where.</strong>
+			</p>
+			<p>
+				Each storage location carries an extra bit called a <strong>word mark</strong> — <code>WM</code> — and setting it marks a boundary.
+				The manual gives it 3 jobs: <q>Indicates the beginning of an instruction</q>, <q>Defines the size of a data word</q>, and <q>Signals the end of execution of an instruction.</q><sup><a href="#ref-1401">6</a></sup>
+			</p>
+			<p>
+				Which makes a 1401 storage location <strong>8 bits</strong> wide, of which only 6 are the character.
+			</p>
+			<figure>
+<pre>
+one IBM 1401 core-storage location
+
++----+---+---+---+---+---+---+---+
+| WM | C | B | A | 8 | 4 | 2 | 1 |
++----+---+---+---+---+---+---+---+
+   |   |  \_____________________/
+   |   |             |
+   |   |             the character: 6 bits of BCD
+   |   |
+   |   +- C:  odd-parity check bit
+   |
+   +----- WM: word mark -- a field boundary is here
+</pre>
+				<figcaption>
+					The 6 <abbr title="Binary Coded Decimal">BCD</abbr> bits are the same <code>B A 8 4 2 1</code> that came off the card.
+					The other 2 are the machine’s own.
+				</figcaption>
+			</figure>
+			<p>
+				And the word mark is not metadata sitting politely <em>beside</em> the character.
+				It is part of it — the parity bit is computed over the word mark too:
+			</p>
+			<blockquote>
+				<p>
+					<q>If the character <code>P</code> has a word mark, the check bit is <em>not</em> added because the bit configuration is odd (<code>WM B 4 2 1</code>).</q><sup><a href="#ref-1401">6</a></sup>
+				</p>
+			</blockquote>
+			<p>
+				Compare that with the same letter without a word mark — <code>C B 4 2 1</code>, where the check bit <em>is</em> added.
+				Same character, different parity, depending on whether a field starts there.
+			</p>
+			<p>
+				Why build it this way?
+				Because the 1401 is a <em>business</em> machine, and business data is not 36 bits wide.
+				It is surnames, street addresses, part numbers and amounts — fields of wildly different lengths, where the manual’s only stated ceiling is the memory you bought.
+				A fixed word would waste most of a row on <code>LI</code> and truncate <code>KREMPEAUX</code>.
+			</p>
+			<p>
+				So the 1401 does not ask <q>how many characters fit in a word?</q> at all.
+				It was built for the <em>data</em>, where the word-addressed machines were built for the <em>arithmetic</em>.
+				Both answers were reasonable, and they coexisted for a decade.
+			</p>
+			<p>
+				Keep this in your pocket for the <a href="#eight-bits">Eight Bits</a> section.
+				When <abbr title="International Business Machines">IBM</abbr> replaced both of these machines — the character-addressed 1401 and the word-addressed 7090 — with 1 architecture, it had to replace both of these <em>ideas</em> with 1 idea — and the thing it picked, the addressable 8-bit byte, is the 1401’s answer, widened.
+			</p>
+		</section>
 		<section>
 			<h1>And It Does Not Sort</h1>
 			<p>
@@ -551,7 +703,7 @@ ASCII     SIXBIT
 		</p>
 		<p>
 			On a PDP-10, with its 36-bit word, you get exactly <strong>6 characters per word</strong>.
-			And <abbr title="Digital Equipment Corporation">DEC</abbr>'s assembler, MACRO-10, lets you write that directly — <code>SIXBIT</code> sits alongside <code>ASCII</code> and <code>ASCIZ</code> as a pseudo-op.<sup><a id="cite-macro10-a" href="#ref-macro10">7</a></sup>
+			And <abbr title="Digital Equipment Corporation">DEC</abbr>'s assembler, MACRO-10, lets you write that directly — <code>SIXBIT</code> sits alongside <code>ASCII</code> and <code>ASCIZ</code> as a pseudo-op.<sup><a id="cite-macro10-a" href="#ref-macro10">10</a></sup>
 		</p>
 		<figure>
 <pre>
@@ -626,7 +778,7 @@ ASCII     SIXBIT
 		<p>
 			So installations chose.
 			Keep 64 characters and have a colon that is unsafe in certain positions, or drop to 63 and have an unambiguous terminator.
-			Sites ran both, and files did not always travel between them intact.<sup><a id="cite-wp6bit-a" href="#ref-wp6bit">8</a></sup>
+			Sites ran both, and files did not always travel between them intact.<sup><a id="cite-wp6bit-a" href="#ref-wp6bit">11</a></sup>
 		</p>
 		<p>
 			The general lesson is one that keeps recurring.
@@ -636,7 +788,7 @@ ASCII     SIXBIT
 	<section>
 		<h1>Other Six-Bit Codes</h1>
 		<p>
-			A short catalogue, because the family is larger than the famous members.<sup><a href="#ref-wp6bit">8</a></sup>
+			A short catalogue, because the family is larger than the famous members.<sup><a href="#ref-wp6bit">11</a></sup>
 		</p>
 		<ul>
 			<li><a href="icl-1900/"><strong><abbr title="International Computers Limited">ICL</abbr> 1900</strong></a> — a British 24-bit machine, so 4 characters per word.</li>
@@ -691,7 +843,7 @@ ASCII     SIXBIT
 			</p>
 			<p>
 				<a href="squoze/"><strong>SQUOZE</strong></a>, from the SHARE Operating System for the <abbr title="International Business Machines">IBM</abbr> 709, is the classic example.
-				It uses an alphabet of <strong>50</strong> characters — blank, the 10 digits, the 26 letters, and 13 specials — numbered <code>0</code> through <code>49</code>.<sup><a href="#ref-sos">6</a></sup>
+				It uses an alphabet of <strong>50</strong> characters — blank, the 10 digits, the 26 letters, and 13 specials — numbered <code>0</code> through <code>49</code>.<sup><a href="#ref-sos">9</a></sup>
 			</p>
 			<p>
 				Then it packs 6 of them into a 36-bit word.
@@ -711,7 +863,7 @@ ASCII     SIXBIT
 (A*50^2 + B*50 + C) * 2^17  +  (D*50^2 + E*50 + F)
 </pre>
 				<figcaption>
-					<strong>2</strong> independent base-50 triples, 17 bits each.<sup><a href="#ref-sos">6</a></sup>
+					<strong>2</strong> independent base-50 triples, 17 bits each.<sup><a href="#ref-sos">9</a></sup>
 				</figcaption>
 			</figure>
 			<p>
@@ -744,7 +896,7 @@ ASCII     SIXBIT
 	<section>
 		<h1>Seven Bits</h1>
 		<p>
-			<cite><abbr title="American Standards Association">ASA</abbr> X3.4-1963</cite> — the first <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> — was approved on <time datetime="1963-06-17">June 17th, 1963</time>.<sup><a id="cite-x34-a" href="#ref-x34">9</a></sup>
+			<cite><abbr title="American Standards Association">ASA</abbr> X3.4-1963</cite> — the first <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> — was approved on <time datetime="1963-06-17">June 17th, 1963</time>.<sup><a id="cite-x34-a" href="#ref-x34">12</a></sup>
 		</p>
 		<p>
 			It is a short document, and its appendices explain the committee's reasoning in a way that modern standards rarely do.
@@ -760,7 +912,7 @@ ASCII     SIXBIT
 		</p>
 		<blockquote>
 			<p>
-				<q>A 7-bit set is the minimum size&hellip; Both a 6-bit and an 8-bit set were considered and rejected — the 6-bit, providing only 64 graphics, could not accommodate essential format effectors, such as <q>carriage return,</q> <q>line feed,</q> <q>horizontal tab,</q> etc; the 8-bit because it provides far more characters than are now needed.</q><sup><a href="#ref-x34">9</a></sup>
+				<q>A 7-bit set is the minimum size&hellip; Both a 6-bit and an 8-bit set were considered and rejected — the 6-bit, providing only 64 graphics, could not accommodate essential format effectors, such as <q>carriage return,</q> <q>line feed,</q> <q>horizontal tab,</q> etc; the 8-bit because it provides far more characters than are now needed.</q><sup><a href="#ref-x34">12</a></sup>
 			</p>
 		</blockquote>
 		<p>
@@ -791,7 +943,7 @@ ASCII     SIXBIT
 			Columns <code>2</code>, <code>3</code>, <code>4</code> and <code>5</code> hold <strong>nothing but graphics</strong> — space through <code>/</code>, then <code>0</code> through <code>?</code>, then <code>@</code> through <code>O</code>, then <code>P</code> through <code>&#8592;</code>.
 		</p>
 		<p>
-			And columns <code>6</code> and <code>7</code> are printed, in the published standard, as <strong><code>UNASSIGNED</code></strong>.<sup><a href="#ref-x34">9</a></sup>
+			And columns <code>6</code> and <code>7</code> are printed, in the published standard, as <strong><code>UNASSIGNED</code></strong>.<sup><a href="#ref-x34">12</a></sup>
 		</p>
 		<p>
 			Empty.
@@ -807,7 +959,7 @@ ASCII     SIXBIT
 				The 4 solid columns of graphics are deliberate, and the standard says why.
 			</p>
 			<p>
-				<strong>Appendix A4.2</strong>: <q>It was considered essential to have a <strong>dense 64-character subset</strong> which contained only graphics.</q><sup><a href="#ref-x34">9</a></sup>
+				<strong>Appendix A4.2</strong>: <q>It was considered essential to have a <strong>dense 64-character subset</strong> which contained only graphics.</q><sup><a href="#ref-x34">12</a></sup>
 			</p>
 			<p>
 				64 characters.
@@ -818,11 +970,11 @@ ASCII     SIXBIT
 				I.e., a <strong>six-bit character code</strong>, embedded inside the 7-bit one, so that a machine with 64-character printers and six-bit words could use the new standard by throwing away a bit.
 			</p>
 			<p>
-				The standard uses the phrase <q><strong>6-bit contraction</strong></q> for this, repeatedly, as a layout requirement.<sup><a href="#ref-x34">9</a></sup>
+				The standard uses the phrase <q><strong>6-bit contraction</strong></q> for this, repeatedly, as a layout requirement.<sup><a href="#ref-x34">12</a></sup>
 			</p>
 			<p>
 				And the committee <em>paid</em> for it.
-				<strong>Appendix A4.3</strong> admits that putting the graphics in the middle 4 columns means 2 bits must be examined to recognise the subset, where <q>a one-bit test would have been sufficient had these graphics been placed in the first four or last four columns</q> — but concludes that <q>this disadvantage is outweighed by the advantages of the dense graphic subset.</q><sup><a href="#ref-x34">9</a></sup>
+				<strong>Appendix A4.3</strong> admits that putting the graphics in the middle 4 columns means 2 bits must be examined to recognise the subset, where <q>a one-bit test would have been sufficient had these graphics been placed in the first four or last four columns</q> — but concludes that <q>this disadvantage is outweighed by the advantages of the dense graphic subset.</q><sup><a href="#ref-x34">12</a></sup>
 			</p>
 			<p>
 				They measured the cost, in gate delays, and took it anyway.
@@ -842,7 +994,7 @@ ASCII     SIXBIT
 			<blockquote>
 				<p>
 					<q>&hellip;a major assumption of the standards committee was that data processing applications would, for the foreseeable future, be satisfied with a monocase alphabet&hellip; that <strong>64-character printers would predominate</strong>. So it was important to be able to derive a 64-character, monocase alphabet, graphic subset from the code by simple, not complex, logic.
-					<strong>It was this consideration that weighted the decision against interleaved alphabets.</strong>&hellip; the two undefined columns, 6 and 7, could contain an alphabet of small letters.</q><sup><a id="cite-mackenzie-a" href="#ref-mackenzie">10</a></sup>
+					<strong>It was this consideration that weighted the decision against interleaved alphabets.</strong>&hellip; the two undefined columns, 6 and 7, could contain an alphabet of small letters.</q><sup><a id="cite-mackenzie-a" href="#ref-mackenzie">13</a></sup>
 				</p>
 			</blockquote>
 			<p>
@@ -850,7 +1002,7 @@ ASCII     SIXBIT
 			</p>
 			<blockquote>
 				<p>
-					<q><strong>Decision 14.</strong> A 6-bit, 64-character graphic subset should be collapsible out by dropping one of the seven bits.</q><sup><a href="#ref-mackenzie">10</a></sup>
+					<q><strong>Decision 14.</strong> A 6-bit, 64-character graphic subset should be collapsible out by dropping one of the seven bits.</q><sup><a href="#ref-mackenzie">13</a></sup>
 				</p>
 			</blockquote>
 			<p>
@@ -918,14 +1070,14 @@ ASCII     SIXBIT
 				They noticed what everybody was already doing, and arranged the 7-bit code so that it would keep working.
 			</p>
 			<p>
-				And then, in <strong>Appendix B5</strong>, they declined to bless it: a number of transforms to other set sizes are possible, but <q><strong>None of the transformed sets should be considered standard.</strong></q><sup><a href="#ref-x34">9</a></sup>
+				And then, in <strong>Appendix B5</strong>, they declined to bless it: a number of transforms to other set sizes are possible, but <q><strong>None of the transformed sets should be considered standard.</strong></q><sup><a href="#ref-x34">12</a></sup>
 			</p>
 			<p>
 				Make room for it. Do not endorse it.
 			</p>
 		</section>
 	</section>
-	<section>
+	<section id="eight-bits">
 		<h1>Eight Bits</h1>
 		<p>
 			The six-bit era <em>begins</em> to end in <time datetime="1964">1964</time>, and it ends for a commercial reason rather than a technical one.
@@ -957,12 +1109,12 @@ ASCII     SIXBIT
 					<tr>
 						<td><abbr title="International Organization for Standardization">ISO</abbr>/R 646</td>
 						<td><time datetime="1967-12">December 1967</time></td>
-						<td><q><strong>6 and 7-bit</strong> coded character sets for information processing interchange</q><sup><a id="cite-iso646r-a" href="#ref-iso646r">11</a></sup></td>
+						<td><q><strong>6 and 7-bit</strong> coded character sets for information processing interchange</q><sup><a id="cite-iso646r-a" href="#ref-iso646r">14</a></sup></td>
 					</tr>
 					<tr>
 						<td><abbr title="International Organization for Standardization">ISO</abbr> 646</td>
 						<td><time datetime="1973-07">July 1973</time></td>
-						<td><q><strong>7-bit</strong> coded character set for information processing interchange</q><sup><a id="cite-iso646-a" href="#ref-iso646">12</a></sup></td>
+						<td><q><strong>7-bit</strong> coded character set for information processing interchange</q><sup><a id="cite-iso646-a" href="#ref-iso646">15</a></sup></td>
 					</tr>
 				</tbody>
 			</table>
@@ -996,7 +1148,7 @@ ASCII     SIXBIT
 			Today it is about <strong>getting binary data through a channel that only accepts text</strong> — which is the same problem wearing a different coat, since both are <q>I have <em>n</em> bits and a container that is not <em>n</em> bits wide.</q>
 		</p>
 		<p>
-			<a href="base64/"><strong>Base64</strong></a> takes 3 octets — 24 bits — and re-cuts them into <strong>4 groups of 6 bits</strong>, each group indexing a 64-character alphabet.<sup><a id="cite-rfc4648-a" href="#ref-rfc4648">13</a></sup>
+			<a href="base64/"><strong>Base64</strong></a> takes 3 octets — 24 bits — and re-cuts them into <strong>4 groups of 6 bits</strong>, each group indexing a 64-character alphabet.<sup><a id="cite-rfc4648-a" href="#ref-rfc4648">16</a></sup>
 		</p>
 		<figure>
 <pre>
@@ -1014,7 +1166,7 @@ ASCII     SIXBIT
 			</figcaption>
 		</figure>
 		<p>
-			<strong>uuencode</strong>, written for Unix-to-Unix mail in <time datetime="1980">1980</time>, does the same 6-bit regrouping and then maps each value to a printable character by <strong>adding 32</strong>.<sup><a href="#ref-wp6bit">8</a></sup>
+			<strong>uuencode</strong>, written for Unix-to-Unix mail in <time datetime="1980">1980</time>, does the same 6-bit regrouping and then maps each value to a printable character by <strong>adding 32</strong>.<sup><a href="#ref-wp6bit">11</a></sup>
 		</p>
 		<p>
 			Which is <a href="dec-sixbit/"><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</a>'s transform, inverted, reinvented about 20 years later for an unrelated reason.
@@ -1025,7 +1177,7 @@ ASCII     SIXBIT
 			The same trailing-space problem as the PDP-10, 20 years on, for the same arithmetic reason.)
 		</p>
 		<p>
-			<a href="ais/"><strong><abbr title="Automatic Identification System">AIS</abbr></strong></a>, the system ships use to broadcast their position, armours its binary payload into six-bit characters the same way, and the encoding is still called <q>six-bit <abbr title="American Standard Code for Information Interchange">ASCII</abbr></q> in the specification.<sup><a href="#ref-wp6bit">8</a></sup>
+			<a href="ais/"><strong><abbr title="Automatic Identification System">AIS</abbr></strong></a>, the system ships use to broadcast their position, armours its binary payload into six-bit characters the same way, and the encoding is still called <q>six-bit <abbr title="American Standard Code for Information Interchange">ASCII</abbr></q> in the specification.<sup><a href="#ref-wp6bit">11</a></sup>
 		</p>
 		<p>
 			So the six-bit character code outlived every machine that made it necessary.
@@ -1045,7 +1197,7 @@ ASCII     SIXBIT
 					<tr><td><time datetime="1928">1928</time></td><td><abbr title="International Business Machines">IBM</abbr>'s 80-column rectangular-hole <a href="punched-card/">punched card</a>. 12 rows: 3 zones &amp; 10 digits, i.e. 2 bits &amp; 4 bits.</td></tr>
 					<tr><td><time datetime="1951">1951</time></td><td>Commercial computing begins. Ferranti Mark 1, UNIVAC I and <abbr title="Lyons Electronic Office">LEO</abbr> I all go to work, in 3 countries, within 7 months.<sup><a href="#ref-chm">1</a></sup></td></tr>
 					<tr><td><time datetime="1957">1957</time></td><td><a href="fieldata/">FIELDATA</a> work begins at the <abbr title="United States">U.S.</abbr> Army Signal Corps.</td></tr>
-					<tr><td><time datetime="1959">1959</time></td><td><abbr title="International Business Machines">IBM</abbr> 1401 announced. <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> with bits named <code>B A 8 4 2 1</code>.</td></tr>
+					<tr><td><time datetime="1959">1959</time></td><td><abbr title="International Business Machines">IBM</abbr> 1401 announced. <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> with bits named <code>B A 8 4 2 1</code> — and no word size at all, just a <code>WM</code> bit per location.</td></tr>
 					<tr><td><time datetime="1960">1960</time></td><td><abbr title="Digital Equipment Corporation">DEC</abbr> PDP-1 ships with <a href="fio-dec/">FIO-DEC</a>. <abbr title="European Computer Manufacturers Association">ECMA</abbr>'s technical committee first meets in <time datetime="1960-12">December</time>.</td></tr>
 					<tr><td><time datetime="1961-06">June 1961</time></td><td><cite>SHARE Operating System Reference Manual</cite> — <a href="squoze/">SQUOZE</a>, and storage-vs-tape <a href="bcd/"><abbr title="Binary Coded Decimal">BCD</abbr></a> in 1 table.</td></tr>
 					<tr><td><time datetime="1963-03-29">March 29th, 1963</time></td><td><abbr title="European Computer Manufacturers Association">ECMA</abbr>-1 adopted. A <em>six-bit</em> code, called <q>the first of a family of sets.</q></td></tr>
@@ -1104,6 +1256,32 @@ ASCII     SIXBIT
 				Which of the 3 machines counts as <q>first</q> is disputed, and this article does not take a side.
 				<a href="#cite-chm-a">&#8617;</a>
 			</li>
+			<li id="ref-ferranti">
+				Brian Napper.
+				<cite><a href="https://www.curation.cs.manchester.ac.uk/computer50/www.computer50.org/mark1/program.html">Programming on the Ferranti Mark 1</a></cite>.
+				The University of Manchester, <time datetime="1998-11">November 1998</time>.
+				For the 20-bit line, the 40-bit number built from 2 consecutive lines, and the 5-bit code: <q>These symbols are essentially the teleprinter code for letter shift.</q>
+				The 8-characters-per-word figure is from the page’s own worked example, which writes a 40-bit number as 8 groups of 5 bits.
+				The page does not call the code Baudot, Murray or <abbr title="International Telegraph Alphabet No. 2">ITA2</abbr>, so neither does this article.
+				<a href="#cite-ferranti-a">&#8617;</a>
+			</li>
+			<li id="ref-univac1">
+				Allan Reiter.
+				<cite><a href="https://www.vipclubmn.org/Articles/UNIVAC_I_Technical.pdf">UNIVAC I Computer System</a></cite>, <time datetime="2004">2004</time>.
+				Hosted by the VIP Club.
+				<q>Each word held twelve 6-bit characters. Each character held 6 binary bits</q> &hellip; <q>parity check made for an 84-bit word.</q>
+				So 72 bits of character, 84 bits of hardware.
+				This is a practitioner’s account — the author worked on UNIVAC I serial #10 — rather than a vendor manual, but it agrees with the secondary sources on every figure used here.
+				<a href="#cite-univac1-a">&#8617;</a>
+			</li>
+			<li id="ref-leo1">
+				<cite><a href="https://www.ourcomputerheritage.org/Maincomp/Leo/ccs-l1x2.pdf">Systems architectures for the <abbr title="Lyons Electronic Office">LEO</abbr> I computer</a></cite>, L1X2, version 1, <time datetime="2011-11">November 2011</time>.
+				Computer Conservation Society, Our Computer Heritage.
+				<q>Internally, <abbr title="Lyons Electronic Office">LEO</abbr> programmers used 4-bit characters, packed 8 to a word, for alphanumeric data.</q>
+				Word size from the same document: <q>17-bit short words or 35-bit long words</q>, with the note that <q>from the engineers’ viewpoint, a long word actually occupied 36 bits</q> because of a separator digit.
+				A companion document in the same series describes the store as 18-bit words instead; the 17/35-bit figures are the ones used here.
+				<a href="#cite-leo1-a">&#8617;</a>
+			</li>
 			<li id="ref-jones">
 				Douglas W. Jones.
 				<cite><a href="https://homepage.divms.uiowa.edu/~jones/cards/codes.html">Punched Card Codes</a></cite>.
@@ -1115,6 +1293,7 @@ ASCII     SIXBIT
 				<cite><a href="http://bitsavers.org/pdf/ibm/1401/A24-1403-5_1401_Reference_Apr62.pdf"><abbr title="International Business Machines">IBM</abbr> 1401 Data Processing System Reference Manual</a></cite>, A24-1403-5, <time datetime="1962-04">April 1962</time>.
 				Bit names from the <q>Parity Checking</q> section: <q>A character P has a binary-coded decimal equivalent of <strong>B 4 2 1</strong>.</q>
 				Zone mapping from Figure 13: no zone bits; <code>A</code>-bit using 0-zone; <code>B</code>-bit using 11-zone; <code>A</code>-<code>B</code>-bit using 12-zone.
+				Also the <q>Variable Word Length</q> and <q>Word Marks</q> sections, for the <code>WM</code> bit, its 3 stated functions, and its inclusion in the parity check.
 				Via bitsavers.
 				<a href="#cite-1401-a">&#8617;</a>
 			</li>
