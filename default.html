@@ -223,6 +223,11 @@ every cell is exactly 6 bits wide
 			They are mostly <em>incompatible</em> with each other.
 		</p>
 		<p>
+			How many exactly?
+			<strong>Nobody knows</strong> — and it is not obvious that the question has an answer.
+			Read <q>dozens</q> as a <em>floor</em>, not a count; <a href="#other-six-bit-codes">Other Six-Bit Codes</a> says why.
+		</p>
+		<p>
 			The second is <strong>specific</strong>.
 			<a href="dec-sixbit/"><strong><abbr title="Digital Equipment Corporation">DEC</abbr> SIXBIT</strong></a> is one particular six-bit code, written that way — 1 word, all capitals — because that is how it is spelled in <abbr title="Digital Equipment Corporation">DEC</abbr>'s assembler, where <code>SIXBIT</code> is a pseudo-op you can actually type.
 		</p>
@@ -361,6 +366,9 @@ the same word holding 8-bit characters
 		</figure>
 		<p>
 			That is a <strong>50% improvement in text density</strong> on a machine where core memory cost roughly a dollar a bit.
+		</p>
+		<p>
+			Mackenzie, who was inside <abbr title="International Business Machines">IBM</abbr> for this, puts the culture of it in 1 sentence: <q>In those days, a design engineer built his reputation on his ability to <q>squeeze the bits.</q></q><sup><a href="#ref-mackenzie">15</a></sup>
 		</p>
 		<p>
 			And it is not only density.
@@ -549,7 +557,7 @@ the same word holding 8-bit characters
 			</p>
 		</section>
 	</section>
-	<section>
+	<section id="bcd">
 		<h1><abbr title="Binary Coded Decimal">BCD</abbr></h1>
 		<p>
 			<a href="bcd/"><strong><abbr title="Binary Coded Decimal">BCD</abbr></strong></a> — in the character-code sense, often <strong><abbr title="Binary Coded Decimal Interchange Code">BCDIC</abbr></strong> — is <abbr title="International Business Machines">IBM</abbr>'s six-bit family, and it is the direct descendant of the card.
@@ -861,16 +869,47 @@ ASCII     SIXBIT
 			When a code has no spare values, <strong>in-band framing has to steal one</strong> — and whatever it steals, somebody needed.
 		</p>
 	</section>
-	<section>
+	<section id="other-six-bit-codes">
 		<h1>Other Six-Bit Codes</h1>
 		<p>
-			A short catalogue, because the family is larger than the famous members.<sup><a href="#ref-wp6bit">13</a></sup>
+			First, the question the opening left open: <strong>how many six-bit codes were there?</strong>
+		</p>
+		<p>
+			There is no answer, for 3 reasons.
+		</p>
+		<p>
+			<strong>There was no registry.</strong>
+			Six-bit codes predate the machinery that would have recorded them — the same absence of a standards process this article keeps running into.
+			Most of these codes lived in 1 vendor’s manuals for 1 machine line, and plenty of those manuals are gone.
+		</p>
+		<p>
+			<strong>The unit of counting is unstable.</strong>
+			<q><abbr title="Binary Coded Decimal">BCD</abbr></q> is not 1 code.
+			Mackenzie needs 5 separate treatments for <abbr title="International Business Machines">IBM</abbr>’s <abbr title="Binary Coded Decimal Interchange Code">BCDIC</abbr> alone — Versions 1 through 4, and a Final Version — and another 6 for <abbr title="Paper Tape and Transmission Code">PTTC</abbr>.<sup><a href="#ref-mackenzie">15</a></sup>
+			Those are design iterations rather than 11 codes anybody shipped — which is precisely the difficulty.
+			Where do you draw the line?
+			And the <a href="#bcd"><abbr title="Binary Coded Decimal">BCD</abbr></a> section above has a single <abbr title="International Business Machines">IBM</abbr> machine running 2 mutually incompatible <abbr title="Binary Coded Decimal">BCD</abbr>s at once, 1 in memory and 1 on tape.
+			Is that 1 code or 2?
+		</p>
+		<p>
+			<strong>Nobody wrote the census.</strong>
+			Mackenzie’s book is the closest thing to one, and it is a history of <em><abbr title="International Business Machines">IBM</abbr>’s</em> codes — not the industry’s.
+			For <abbr title="Binary Coded Decimal">BCD</abbr>, FIELDATA and <abbr title="Paper Tape and Transmission Code">PTTC</abbr> this article is on firm ground, because somebody wrote those down.
+			For the rest, what survives is a scattering of manuals.
+		</p>
+		<p>
+			So: a short catalogue, not a complete 1.
+			And <q>dozens</q> is a floor.
+		</p>
+		<p>
+			The catalogue, then — the family is larger than its famous members.<sup><a href="#ref-wp6bit">13</a></sup>
 		</p>
 		<ul>
 			<li><a href="icl-1900/"><strong><abbr title="International Computers Limited">ICL</abbr> 1900</strong></a> — a British 24-bit machine, so 4 characters per word.</li>
 			<li><a href="burroughs-bic/"><strong>Burroughs <abbr title="Burroughs Internal Code">BIC</abbr></strong></a> — 48-bit words, 8 characters per word.</li>
 			<li><a href="gost/"><strong><abbr title="Gosudarstvennyy Standart">GOST</abbr> six-bit</strong></a> — the Soviet six-bit code, which had to fit <em>Cyrillic</em> into the same 64 slots. Lower-case was never on the table.</li>
 			<li><a href="teletypesetter/"><strong>Teletypesetter</strong></a> — the newspaper wire code, 6 bits, with shift codes for upper and lower case because typesetting actually needs both.</li>
+						<li><strong><abbr title="International Business Machines">IBM</abbr> <abbr title="Paper Tape and Transmission Code">PTTC</abbr></strong> — Paper Tape and Transmission Code, for the <abbr title="International Business Machines">IBM</abbr> 1050 terminal. 6 bits <em>plus shift characters</em>, because the 1050 printed with an electric typewriter and <abbr title="International Business Machines">IBM</abbr> wanted both cases out of it.<sup><a href="#ref-mackenzie">15</a></sup></li>
 			<li><a href="magnetic-stripe/"><strong>Magnetic stripe, track 1</strong></a> — 6 data bits plus odd parity. Still in your wallet.</li>
 		</ul>
 		<p>
@@ -892,6 +931,18 @@ ASCII     SIXBIT
 			</p>
 			<p>
 				This is the telegraph's answer — <code>FIGS</code> and <code>LTRS</code> — and it carried forward into <code>SO</code> and <code>SI</code>, shift-out and shift-in, which are still sitting in <a href="/ascii/"><abbr title="American Standard Code for Information Interchange">ASCII</abbr></a> at <code>0x0E</code> and <code>0x0F</code> doing nothing much.
+			</p>
+			<p>
+				The pay-off is exactly calculable, and <abbr title="International Business Machines">IBM</abbr> calculated it.
+				Mackenzie gives the formula: a code of <em>x</em> bits using shift characters can reach <strong>2<sup><em>x</em>+1</sup> &minus; <em>y</em></strong> characters, where <em>y</em> is the number of characters that must mean the same thing <em>regardless</em> of shift state — space, and the controls.<sup><a href="#ref-mackenzie">15</a></sup>
+			</p>
+			<p>
+				For 6 bits that is <code>128 &minus; <em>y</em></code>.
+				And since every shift-independent character burns a slot in <em>both</em> states, the number of <em>graphics</em> you get is <code>128 &minus; 2<em>y</em></code>.
+			</p>
+			<p>
+				That is how <abbr title="Paper Tape and Transmission Code">PTTC</abbr> got 26 lower-case letters, 26 upper-case, 10 digits and the specials out of 6 bits.
+				The straight count said it could not be done — <q>a 6-bit, 64-character set was insufficient; a 7-bit, 128-character set was apparently indicated. But it was pointed out that a particular technique of coding, which involved the use of shift characters, could reduce the size requirement to 6 bits.</q><sup><a href="#ref-mackenzie">15</a></sup>
 			</p>
 			<p>
 				It works, and it has a known cost.
@@ -1431,6 +1482,8 @@ ASCII     SIXBIT
 				<cite><a href="https://textfiles.meulie.net/bitsaved/Books/Mackenzie_CodedCharSets.pdf">Coded Character Sets, History and Development</a></cite>.
 				Addison-Wesley, <time datetime="1980">1980</time>.
 				The interleaving discussion is at pages 227&ndash;228; <q>Decision 14</q> is at page 237, &sect;14.5 <q>Decisions from Criteria</q>, alongside Decision 13 (cases separate, not interleaved) and Decision 15 (the 3-column <abbr title="Binary Coded Decimal">BCD</abbr> arrangement rejected).
+				<q>Squeeze the bits</q> is at page 106; the shift-code formula <strong>2<sup><em>x</em>+1</sup> &minus; <em>y</em></strong>, and <abbr title="Paper Tape and Transmission Code">PTTC</abbr>’s reduction to 6 bits, are at page 107.
+				The version counts are from the table of contents: <abbr title="Binary Coded Decimal Interchange Code">BCDIC</abbr> Versions 1&ndash;3 in chapter 4, Versions 3&ndash;4 and Final in chapter 5; <abbr title="Paper Tape and Transmission Code">PTTC</abbr> Versions 1&ndash;5 and Final in chapter 6.
 				Read from the page scans; the <abbr title="Portable Document Format">PDF</abbr> has no text layer.
 				<a href="#cite-mackenzie-a">&#8617;</a>
 			</li>
